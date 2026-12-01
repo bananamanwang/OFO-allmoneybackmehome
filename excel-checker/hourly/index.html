@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>財團法人老五老基金會-工時計算（時薪專用）</title>
+<link rel="stylesheet" href="../style.css?v=20261111-2">
+<link rel="stylesheet" href="style.css?v=20261201-1">
+<script src="../assets/jszip.min.js?v=3.10.1" defer></script>
+<script src="../excel-parser.js?v=20261201-1" defer></script>
+<script src="app.js?v=20261201-1" defer></script>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<div class="hero-meta"><span>最新修訂日期：2026.12.01</span><span>製作人：王瑄葆</span></div>
+<p class="eyebrow">全自動版 · 時薪專用</p>
+<nav class="salary-nav" aria-label="計薪方式"><a href="../">月薪專用</a><a href="./" aria-current="page">時薪專用</a></nav>
+<h1>財團法人老五老基金會-工時計算（時薪專用）</h1>
+<p>匯入服務紀錄總表，自動加總工作與交通，逐日檢查是否超過 8 小時。</p>
+</div></header>
+<main class="wrap main-grid">
+<section class="panel" aria-labelledby="upload-title">
+<div class="section-heading between"><div><h2 id="upload-title">匯入 Excel</h2><p>直接計算檔案內所有日期；可選取同一位員工的多份月份或四週報表。</p></div><button type="button" class="secondary" id="resetButton">清除檔案</button></div>
+<label id="dropZone" class="drop-zone"><input id="fileInput" type="file" accept=".xlsx" multiple><strong>選取 Excel 檔案</strong><span>或將檔案拖曳到這裡</span></label>
+<div class="privacy-note">檔案只在目前瀏覽器中解析，不會上傳或保存。</div>
+<div id="status" class="status hidden" role="status" aria-live="polite"></div>
+<div id="fileTableWrap" class="hidden table-wrap compact-table"><table><thead><tr><th>檔案</th><th>人員</th><th>報表期間</th><th>工作時數</th><th>交通時數</th><th>核對／操作</th></tr></thead><tbody id="fileTableBody"></tbody></table></div>
+</section>
+<section id="resultsPanel" class="panel hidden" aria-labelledby="results-title">
+<h2 id="results-title">時薪驗算結果</h2><p id="periodLabel" class="hint"></p><div id="warnings" class="warnings hidden" role="status"></div>
+<h3>原始匯入時數</h3>
+<div class="summary-grid"><article class="summary-card blue"><small>工作時數（不含交通）</small><strong id="rawWork">—</strong><span>每日工作時數加總</span></article><article class="summary-card teal"><small>原始交通時數</small><strong id="rawTransport">—</strong><span>尚未扣除超過 8 小時部分</span></article><article class="summary-card purple"><small>原始總時數</small><strong id="rawTotal">—</strong><span>工作＋交通</span></article></div>
+<h3>最後統計</h3>
+<div class="summary-grid"><article class="summary-card blue"><small>工時（不含交通）</small><strong id="finalWork">—</strong><span>工作時數全額保留</span></article><article class="summary-card teal"><small>交通時數（扣除超時後）</small><strong id="finalTransport">—</strong><span id="deductionNote">原始交通－超過 8 小時合計</span></article><article class="summary-card over-card"><small>總共超過 8 小時</small><strong id="overTotal">—</strong><span id="overDays">—</span></article></div>
+<p class="adjusted-total">扣除超時後總時數：<strong id="finalTotal">—</strong></p>
+<details class="result-details" open><summary><span>每日超過 8 小時明細</span><small>工作＋交通超過 480 分鐘的日期</small></summary><div class="table-wrap compact-table"><table><thead><tr><th>日期</th><th>工作時數</th><th>交通時數</th><th>當日合計</th><th>超過分鐘</th><th>超過小時</th></tr></thead><tbody id="overBody"></tbody></table></div></details>
+<details class="result-details"><summary>所有日期明細</summary><div class="table-wrap compact-table"><table><thead><tr><th>日期</th><th>工作</th><th>交通</th><th>合計</th><th>檢查</th></tr></thead><tbody id="dailyBody"></tbody></table></div></details>
+<details><summary>查看計算方式</summary><p>每天超過時數＝max（工作分鐘＋交通分鐘－480，0）。將每天超過的分鐘加總後，全額從交通總分鐘扣除，不扣工作時數。最後總時數＝工作＋扣除超時後的交通。全程以分鐘計算，小時顯示至小數點後兩位。</p></details>
+</section></main></body></html>
