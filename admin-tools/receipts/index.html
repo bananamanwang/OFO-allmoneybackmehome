@@ -1,11 +1,15 @@
 <!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>老五老｜收據製作與列印</title><script src="../../excel-checker/assets/jszip.min.js?v=3.10.1"></script><style>
-*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#203b35;font:16px system-ui,"Microsoft JhengHei",sans-serif}header{background:#174b3d;color:#fff;padding:24px max(18px,calc((100vw - 1140px)/2))}header h1{margin:6px 0;font-size:28px}nav{background:white;padding:12px max(18px,calc((100vw - 1140px)/2));display:flex;gap:16px;flex-wrap:wrap}nav a{color:#174b3d;font-weight:700;text-decoration:none}main{max-width:1140px;margin:24px auto;padding:0 16px}section{background:#fff;border:1px solid #dce6e0;border-radius:15px;padding:24px;margin-bottom:16px}h2{margin:0 0 16px;font-size:21px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#edf5ef;padding:15px;border-radius:9px}.stat b{display:block;font-size:26px}input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #bdcfc6;max-width:100%}input[type=file]{width:100%}button{background:#20694e;color:white;cursor:pointer;border:0;font-weight:700}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#e5eee9;color:#265a46}.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.scroll{overflow:auto;max-height:420px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #dce6e0;white-space:nowrap}th{position:sticky;top:0;background:#edf5ef}.bad{color:#a0202a;white-space:pre-wrap}.good{color:#20694e}.muted{color:#586d65;font-size:14px;line-height:1.7}footer{text-align:center;padding:22px;color:#586d65;font-size:13px}</style></head><body><header><small>OFO · HOME CARE</small><h1>收據製作與列印</h1>居服及喘息收據・包含0元・單張編輯</header><nav><a href="../">平台首頁</a><a href="../../excel-checker/">算薪</a><a href="https://ofo-newcase-assistant.bananamanwang.chatgpt.site/">新案</a><a href="../#billing">收費</a><a href="./" aria-current="page">收據</a></nav><main>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#203b35;font:16px system-ui,"Microsoft JhengHei",sans-serif}header{background:#174b3d;color:#fff;padding:24px max(18px,calc((100vw - 1140px)/2))}header h1{margin:6px 0;font-size:28px}nav{background:white;padding:12px max(18px,calc((100vw - 1140px)/2));display:flex;gap:16px;flex-wrap:wrap}nav a{color:#174b3d;font-weight:700;text-decoration:none}main{max-width:1140px;margin:24px auto;padding:0 16px}section{background:#fff;border:1px solid #dce6e0;border-radius:15px;padding:24px;margin-bottom:16px}h2{margin:0 0 16px;font-size:21px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#edf5ef;padding:15px;border-radius:9px}.stat b{display:block;font-size:26px}input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #bdcfc6;max-width:100%}input[type=file]{width:100%}button{background:#20694e;color:white;cursor:pointer;border:0;font-weight:700}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#e5eee9;color:#265a46}.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.scroll{overflow:auto;max-height:420px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #dce6e0;white-space:nowrap}th{position:sticky;top:0;background:#edf5ef}.bad{color:#a0202a;white-space:pre-wrap}.good{color:#20694e}.muted{color:#586d65;font-size:14px;line-height:1.7}footer{text-align:center;padding:22px;color:#586d65;font-size:13px}
+.print-root{display:none}.print-options{border:1px solid #dce6e0;border-radius:12px;background:#f6faf7;padding:16px;margin:16px 0}.print-options label{display:block;font-weight:700;margin-bottom:8px}.print-options input{width:100%}.print-primary{font-size:18px;padding:13px 20px}.print-count{font-weight:700;color:#20694e}.receipt-page{position:relative;background:white;color:#000}.receipt-canvas{position:absolute}.receipt-cell{position:absolute;overflow:hidden;box-sizing:border-box;display:flex;align-items:center;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.05}.receipt-cell>span{max-width:100%;max-height:100%;overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere}.receipt-cell .vertical{writing-mode:vertical-rl;text-orientation:upright}
+@page{size:A4 portrait;margin:0}
+@media print{html,body{margin:0!important;padding:0!important;width:210mm!important;background:white!important;color:black!important}body>*:not(.print-root){display:none!important}.print-root{display:block!important;margin:0!important;padding:0!important}.receipt-page{width:210mm;height:296mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}.receipt-page:last-child{break-after:auto;page-break-after:auto}}
+</style></head><body><header><small>OFO · HOME CARE</small><h1>收據製作與列印</h1>居服及喘息收據・包含0元・單張編輯</header><nav><a href="../">平台首頁</a><a href="../../excel-checker/">算薪</a><a href="https://ofo-newcase-assistant.bananamanwang.chatgpt.site/">新案</a><a href="../#billing">收費</a><a href="./" aria-current="page">收據</a></nav><main>
 <section><h2>01 上傳整份服務明細</h2><input type="file" id="file" accept=".xlsm,.xlsx"><p class="muted">直接選擇每月完整 Excel（含「收據(居服及喘息)」），不用先整理，也不用匯入公司編號表。</p><p id="status" role="status">尚未上傳檔案</p><p id="errors" class="bad" role="alert"></p></section>
 <div id="results" hidden>
 <section><h2>02 自動分析結果</h2><div class="grid"><div class="stat">全部個案<b id="count">—</b></div><div class="stat">自費個案<b id="self">—</b></div><div class="stat">0元個案<b id="zero">—</b></div><div class="stat">收據總金額<b id="sum">—</b></div></div><div class="grid" style="margin-top:18px"><div><h3>自費名單</h3><div class="scroll"><table><thead><tr><th>序號</th><th>姓名</th><th>自費金額</th></tr></thead><tbody id="selflist"></tbody></table></div></div><div><h3>0 元名單</h3><div class="scroll"><table><thead><tr><th>序號</th><th>姓名</th></tr></thead><tbody id="zerolist"></tbody></table></div></div></div><p id="listnote" class="muted"></p></section>
-<section><h2>03 下載全部收據</h2><p>所有個案合併成一份 Excel，包含 0 元、自費及一般收費個案，不排除任何人。</p><button id="all" disabled>下載全部收據 Excel（含 0 元）</button><p class="muted">開啟下載的 Excel → Ctrl+P → 選擇「列印整個活頁簿」。每位個案一張 A4 雙聯收據，請先核對列印預覽頁數。</p></section>
+<section><h2>03 一鍵列印全部收據</h2><p>預設包含全部個案（含 0 元及自費）。如有收據需要手動修改，可輸入序號排除，另外在下方下載該個案 Excel。</p><div class="print-options"><label for="exclude">不列印的個案序號（選填）</label><input id="exclude" type="text" autocomplete="off" placeholder="例如：14、158、178；留空即列印全部"><p id="exclusion" class="muted">未排除任何個案。</p><p id="printcount" class="print-count">預計列印 — 張 A4</p></div><div class="actions"><button id="printall" class="print-primary" disabled>一鍵列印全部收據</button><button id="all" class="secondary" disabled>下載全部收據 Excel（含 0 元）</button></div><p class="muted">一鍵列印只輸出收據，無網站表頭、表尾。列印視窗請選 A4、直向、單面、100% 比例，確認「頁首及頁尾」未勾選，並核對預覽頁數。Excel 下載仍保留所有個案，不受列印排除設定影響。</p></section>
 <section><h2>04 指定個案收據（手動修改用）</h2><p>輸入一個或多個序號，例如 14、158、178。</p><div class="actions"><input type="text" id="find" autocomplete="off" placeholder="例如：14、158、178" style="flex:1;min-width:180px"><button id="one" disabled>下載指定個案收據</button></div><p id="selection" class="muted">請輸入序號。</p><div class="scroll"><table><thead><tr><th>序號</th><th>姓名</th><th>收據金額</th></tr></thead><tbody id="selectedlist"></tbody></table></div><p class="muted">一個序號直接下載獨立 Excel；多個序號則下載 ZIP，每位個案各自一份 Excel，方便分別修改、列印。請同步核對存根聯、客戶聯及大寫總額。</p></section>
-</div><p class="muted">個案資料在本機瀏覽器處理，不修改原始檔，也不執行巨集。</p></main><footer>網站製作人：王瑄葆｜最新修訂日期：115.12.02｜收據 V1.1（試用）</footer>
+</div><p class="muted">個案資料在本機瀏覽器處理，不修改原始檔，也不執行巨集。</p></main><footer>網站製作人：王瑄葆｜最新修訂日期：115.12.02｜收據 V1.2（試用）</footer><div id="printroot" class="print-root" aria-hidden="true"></div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), NS="http://schemas.openxmlformats.org/spreadsheetml/2006/main", REL="http://schemas.openxmlformats.org/officeDocument/2006/relationships", PKG="http://schemas.openxmlformats.org/package/2006/relationships", norm=v=>String(v??"").trim(), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c])), parser=new DOMParser(),ser=new XMLSerializer();
@@ -99,8 +103,8 @@ function zipBook(s,cases){
  return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",compression:"DEFLATE"})
 }
 function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
-function selected(){
- let q=norm($("find").value);
+function selected(field="find"){
+ let q=norm($(field).value);
  if(!state||!q)return {cases:[],missing:[],invalid:[]};
  let parts=[...new Set(q.split(/[\s,，、;；]+/).filter(Boolean))],cases=[],missing=[],invalid=[],seen=new Set();
  for(let p of parts){if(!/^\d+$/.test(p)||!Number.isSafeInteger(Number(p))||Number(p)<1){invalid.push(p);continue}let no=Number(p),c=state.cases.find(c=>c.no===no);if(!c){missing.push(p);continue}if(!seen.has(no)){seen.add(no);cases.push(c)}}
@@ -112,7 +116,7 @@ function toggle(){let ok=!!state&&!state.errors.length&&!busy;let s=selected();$
  if(s.missing.length)text+="｜找不到序號："+s.missing.join("、");
  if(s.invalid.length)text+="｜無效序號："+s.invalid.join("、");
  $("selection").textContent=text;$("selection").className=s.missing.length||s.invalid.length?"bad":"muted";
- fill("selectedlist",s.cases,c=>[c.no,c.name,c.total.toLocaleString("zh-TW")+" 元"])
+ fill("selectedlist",s.cases,c=>[c.no,c.name,c.total.toLocaleString("zh-TW")+" 元"]);updatePrint(ok)
 }
 function render(){if(!state){$("results").hidden=true;toggle();return}
  $("results").hidden=false;
@@ -137,8 +141,73 @@ async function exporting(cases,individual=false){
  }catch(e){if(t===token)$("status").textContent="匯出失敗："+e.message}
  finally{if(t===token){busy=false;$("file").disabled=false;toggle()}}
 }
-$("file").onchange=async()=>{let t=++token;state=null;busy=true;$("find").value="";for(let k of ["count","zero","self","sum"])$(k).textContent="—";$("errors").textContent="";render();$("status").textContent="讀取並核對原始明細…";try{let f=$("file").files[0];if(!f)throw Error("未選擇檔案");let s=await load(f);if(t!==token)return;state=s;$("count").textContent=s.count;$("zero").textContent=s.cases.filter(c=>c.total===0).length;$("self").textContent=s.cases.filter(c=>c.items.some(i=>i.extra>0)).length;$("sum").textContent="NT$ "+s.cases.reduce((a,c)=>a+c.total,0).toLocaleString("zh-TW");$("errors").textContent=s.errors.join("\n");$("status").textContent=s.errors.length?"有未核對資料，已停止匯出，請檢查原始檔。":"已完成 "+s.count+" 位個案分析，請查看下方名單及下載收據。"}catch(e){if(t===token)$("status").textContent=e.message}finally{if(t===token){busy=false;render()}}};
-$("find").oninput=toggle;
+$("file").onchange=async()=>{let t=++token;state=null;busy=true;$("find").value="";$("exclude").value="";$("printroot").replaceChildren();for(let k of ["count","zero","self","sum"])$(k).textContent="—";$("errors").textContent="";render();$("status").textContent="讀取並核對原始明細…";try{let f=$("file").files[0];if(!f)throw Error("未選擇檔案");let s=await load(f);if(t!==token)return;state=s;$("count").textContent=s.count;$("zero").textContent=s.cases.filter(c=>c.total===0).length;$("self").textContent=s.cases.filter(c=>c.items.some(i=>i.extra>0)).length;$("sum").textContent="NT$ "+s.cases.reduce((a,c)=>a+c.total,0).toLocaleString("zh-TW");$("errors").textContent=s.errors.join("\n");$("status").textContent=s.errors.length?"有未核對資料，已停止匯出，請檢查原始檔。":"已完成 "+s.count+" 位個案分析，請查看下方名單及下載收據。"}catch(e){if(t===token)$("status").textContent=e.message}finally{if(t===token){busy=false;render()}}};
+$("find").oninput=toggle;$("exclude").oninput=toggle;
+function printSelection(){
+ let ex=selected("exclude"),ids=new Set(ex.cases.map(c=>c.no)),cases=state?state.cases.filter(c=>!ids.has(c.no)):[];
+ return {cases,excluded:ex.cases,missing:ex.missing,invalid:ex.invalid}
+}
+function updatePrint(ok){
+ let p=printSelection(),bad=p.missing.length||p.invalid.length;
+ $("exclusion").textContent=(p.excluded.length?"已排除 "+p.excluded.length+" 位："+p.excluded.map(c=>c.no+" "+c.name).join("、"):"未排除任何個案。")+(p.missing.length?"｜找不到序號："+p.missing.join("、"):"")+(p.invalid.length?"｜無效序號："+p.invalid.join("、"):"");
+ $("exclusion").className=bad?"bad":"muted";
+ $("printcount").textContent="預計列印 "+(state?p.cases.length:"—")+" 張 A4";
+ $("printall").disabled=!ok||!!bad||!p.cases.length;
+ $("printall").textContent=p.excluded.length?"一鍵列印其餘 "+p.cases.length+" 張收據":"一鍵列印全部收據"
+}
+function printStyles(s){
+ let d=xml(s.styles),r=d.documentElement,group=n=>Array.from(child(r,n)?.children||[]),fonts=group("fonts"),fills=group("fills"),borders=group("borders"),xfs=group("cellXfs"),formats=new Map(group("numFmts").map(f=>[+f.getAttribute("numFmtId"),f.getAttribute("formatCode")]));
+ let theme=["FFFFFF","000000","E7E6E6","44546A","4472C4","ED7D31","A5A5A5","FFC000","5B9BD5","70AD47","0563C1","954F72"];
+ if(s.theme){let t=xml(s.theme),sch=Array.from(t.getElementsByTagName("*")).find(e=>e.localName==="clrScheme");if(sch){let get=n=>Array.from(sch.children).find(e=>e.localName===n)?.firstElementChild;for(let [i,n] of ["lt1","dk1","lt2","dk2","accent1","accent2","accent3","accent4","accent5","accent6","hlink","folHlink"].entries()){let e=get(n);if(e)theme[i]=e.getAttribute("lastClr")||e.getAttribute("val")||theme[i]}}}
+ let indexed=["000000","FFFFFF","FF0000","00FF00","0000FF","FFFF00","FF00FF","00FFFF","000000","FFFFFF","FF0000","00FF00","0000FF","FFFF00","FF00FF","00FFFF","800000","008000","000080","808000","800080","008080","C0C0C0","808080"];
+ function color(e,fallback="#000"){if(!e)return fallback;let v=e.getAttribute("rgb")?.slice(-6)||theme[Number(e.getAttribute("theme")??-1)]||indexed[Number(e.getAttribute("indexed")??-1)];if(!v||!/^([0-9a-f]{6})$/i.test(v))return fallback;let t=Number(e.getAttribute("tint")||0);if(t)v=v.match(/../g).map(a=>{let n=parseInt(a,16);return Math.round(t<0?n*(1+t):n+(255-n)*t).toString(16).padStart(2,"0")}).join("");return "#"+v}
+ const get=(e,n)=>e?child(e,n):undefined, val=(e,n)=>get(e,n)?.getAttribute("val"), flag=(e,n)=>!!get(e,n)&&val(e,n)!=="0";
+ function info(id){let xf=xfs[id]||xfs[0],f=fonts[+(xf?.getAttribute("fontId")||0)],b=borders[+(xf?.getAttribute("borderId")||0)],fill=fills[+(xf?.getAttribute("fillId")||0)],a=get(xf,"alignment"),fmt=+(xf?.getAttribute("numFmtId")||0);
+ let pat=get(fill,"patternFill");return {font:val(f,"name")||"Microsoft JhengHei",size:Number(val(f,"sz"))||10,bold:flag(f,"b"),italic:flag(f,"i"),underline:flag(f,"u"),color:color(get(f,"color")),background:pat?.getAttribute("patternType")==="solid"?color(get(pat,"fgColor"),"transparent"):"transparent",border:b,h:a?.getAttribute("horizontal")||"general",v:a?.getAttribute("vertical")||"bottom",rotation:Number(a?.getAttribute("textRotation")||0),wrap:a?.getAttribute("wrapText")==="1",fmt,format:formats.get(fmt)||""}
+ }
+ function edge(info,side){let e=get(info.border,side),v=e?.getAttribute("style");if(!v||v==="none")return "";let width=v==="hair"?.3:v==="thin"?.55:v==="medium"?1.1:v==="thick"?1.6:v==="double"?1.8:0.65,style=v==="double"?"double":/dash/i.test(v)?"dashed":v==="dotted"?"dotted":"solid";return width+"pt "+style+" "+color(get(e,"color"))}
+ function format(v,st){if(typeof v!=="number")return String(v??"");if(st.fmt===9||st.fmt===10||st.format.includes("%")){let digits=st.fmt===10||/0\.00%/.test(st.format)?2:/0\.0%/.test(st.format)?1:0;return (v*100).toFixed(digits)+"%"}if(st.fmt===2||st.fmt===4||/\.00/.test(st.format))return v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:st.fmt===4||st.format.includes(",")});if(st.fmt===3||st.format.includes("#,##0"))return v.toLocaleString("en-US",{maximumFractionDigits:8});if(/\$|NT\$/.test(st.format)||[5,6,7,8,37,38,39,40].includes(st.fmt))return "$"+v.toLocaleString("en-US");return String(v)}
+ return {info,edge,format}
+}
+function receiptPage(s,c,style){
+ const d=xml(receipt(s,c)),r=d.documentElement,cellMap=new Map(nodes(d,"c").map(c=>[c.getAttribute("r"),c])),data=values(d,[]),mergeMap=new Map(),covered=new Set();
+ for(let m of nodes(d,"mergeCell")){let [a,b]=m.getAttribute("ref").split(":"),[x,y]=addr(a),[xx,yy]=addr(b||a);mergeMap.set(a,{x,y,xx,yy});for(let j=y;j<=yy;j++)for(let i=x;i<=xx;i++)if(i!==x||j!==y)covered.add(colname(i)+j)}
+ let def=child(r,"sheetFormatPr"),defaultWidth=Number(def?.getAttribute("defaultColWidth")||8.43),defaultHeight=Number(def?.getAttribute("defaultRowHeight")||15);
+ let cw=Array(29).fill(Math.floor(defaultWidth*7+5)),rh=Array(59).fill(defaultHeight*96/72);
+ for(let k of nodes(d,"col")){let min=+k.getAttribute("min"),max=+k.getAttribute("max"),w=+k.getAttribute("width");for(let i=Math.max(1,min);i<=Math.min(29,max);i++)if(Number.isFinite(w))cw[i-1]=k.getAttribute("hidden")==="1"?0:Math.floor(w*7+5)}
+ for(let k of nodes(d,"row")){let n=+k.getAttribute("r"),v=Number(k.getAttribute("ht")||defaultHeight);if(n>=10&&n<=68&&Number.isFinite(v))rh[n-10]=k.getAttribute("hidden")==="1"?0:v*96/72}
+ const offsets=a=>a.reduce((p,v)=>[...p,p[p.length-1]+v],[0]),xs=offsets(cw),ys=offsets(rh),W=xs[29],H=ys[59];
+ if(!W||!H)throw Error("收據列印範本尺寸異常");
+ let scale=Math.min(190*96/25.4/W,270*96/25.4/H),mm=scale*25.4/96;
+ let page=document.createElement("div");page.className="receipt-page";let canvas=document.createElement("div");canvas.className="receipt-canvas";canvas.style.cssText="width:"+(W*mm)+"mm;height:"+(H*mm)+"mm;left:"+((210-W*mm)/2)+"mm;top:"+((296-H*mm)/2)+"mm";page.append(canvas);
+ const cellstyle=a=>style.info(Number(cellMap.get(a)?.getAttribute("s")||0)), useEdge=(st,end,side)=>style.edge(st,side)||style.edge(end,side);
+ for(let y=10;y<=68;y++)for(let x=1;x<=29;x++){
+  let a=colname(x)+y;if(covered.has(a)||!cellMap.has(a)&&!mergeMap.has(a))continue;
+  let m=mergeMap.get(a)||{x,y,xx:x,yy:y},st=cellstyle(a),end=cellstyle(colname(m.xx)+m.yy),v=data.get(a),el=document.createElement("div");el.className="receipt-cell";
+  let w=(xs[m.xx]-xs[x-1])*mm,hh=(ys[m.yy-9]-ys[y-10])*mm;if(w<=0||hh<=0)continue;
+  el.style.left=xs[x-1]*mm+"mm";el.style.top=ys[y-10]*mm+"mm";el.style.width=w+"mm";el.style.height=hh+"mm";
+  el.style.background=st.background;el.style.color=st.color;el.style.fontFamily='"'+st.font.replace(/[";]/g,"")+'","Microsoft JhengHei","Noto Sans CJK TC",sans-serif';el.style.fontSize=(st.size*scale)+"pt";el.style.fontWeight=st.bold?"700":"400";el.style.fontStyle=st.italic?"italic":"normal";if(st.underline)el.style.textDecoration="underline";
+  el.style.alignItems=st.v==="top"?"flex-start":st.v==="center"?"center":"flex-end";
+  let align=st.h==="center"||st.h==="centerContinuous"?"center":st.h==="right"||st.h==="general"&&typeof v==="number"?"right":"left";el.style.justifyContent=align==="center"?"center":align==="right"?"flex-end":"flex-start";el.style.textAlign=align;
+  for(let side of ["left","top","right","bottom"]){let edge=useEdge(st,end,side);if(edge)el.style.setProperty("border-"+side,edge)}
+  if(v!==undefined&&v!==null&&v!==""){let span=document.createElement("span");span.textContent=style.format(v,st);if(st.rotation===255){span.className="vertical";el.style.justifyContent="center";el.style.alignItems="center"}else if(st.rotation){span.style.transform="rotate("+(st.rotation>90?180-st.rotation:-st.rotation)+"deg)"}else if(!st.wrap){span.style.whiteSpace="pre-wrap"}el.append(span)}
+  if(el.childNodes.length||st.background!=="transparent"||el.style.borderLeft||el.style.borderRight||el.style.borderTop||el.style.borderBottom)canvas.append(el)
+ }
+ return page
+}
+function clearPrint(){$("printroot").replaceChildren()}
+window.addEventListener("afterprint",()=>{clearPrint();busy=false;$("file").disabled=false;toggle()});
+$("printall").onclick=async()=>{
+ let p=printSelection();if(busy||!state||state.errors.length||p.missing.length||p.invalid.length||!p.cases.length)return;
+ busy=true;$("file").disabled=true;toggle();
+ try{
+  clearPrint();let style=printStyles(state),root=$("printroot"),frag=document.createDocumentFragment();
+  for(let i=0;i<p.cases.length;i++){frag.append(receiptPage(state,p.cases[i],style));if(i%15===14){$("status").textContent="已準備 "+(i+1)+" / "+p.cases.length+" 張收據";await new Promise(resolve=>setTimeout(resolve,0))}}
+  root.append(frag);$("status").textContent="已準備 "+p.cases.length+" 張收據。請核對列印預覽頁數與頁首、頁尾設定。";
+  if(document.fonts?.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));window.print();
+ }catch(e){clearPrint();$("status").textContent="列印準備失敗："+e.message}
+ finally{busy=false;$("file").disabled=false;toggle()}
+};
 $("one").onclick=()=>{let s=selected();if(!s.missing.length&&!s.invalid.length)exporting(s.cases,true)};
 $("all").onclick=()=>{if(state)exporting(state.cases)};
 </script></body></html>
