@@ -7,9 +7,9 @@
 <section><h2>01 上傳整份服務明細</h2><input type="file" id="file" accept=".xlsm,.xlsx"><p class="muted">直接選擇每月完整 Excel（含「收據(居服及喘息)」），不用先整理，也不用匯入公司編號表。</p><p id="status" role="status">尚未上傳檔案</p><p id="errors" class="bad" role="alert"></p></section>
 <div id="results" hidden>
 <section><h2>02 自動分析結果</h2><div class="grid"><div class="stat">全部個案<b id="count">—</b></div><div class="stat">自費個案<b id="self">—</b></div><div class="stat">0元個案<b id="zero">—</b></div><div class="stat">收據總金額<b id="sum">—</b></div></div><div class="grid" style="margin-top:18px"><div><h3>自費名單</h3><div class="scroll"><table><thead><tr><th>序號</th><th>姓名</th><th>自費金額</th></tr></thead><tbody id="selflist"></tbody></table></div></div><div><h3>0 元名單</h3><div class="scroll"><table><thead><tr><th>序號</th><th>姓名</th></tr></thead><tbody id="zerolist"></tbody></table></div></div></div><p id="listnote" class="muted"></p></section>
-<section><h2>03 一鍵列印全部收據</h2><p>預設包含全部個案（含 0 元及自費）。如有收據需要手動修改，可輸入序號排除，另外在下方下載該個案 Excel。</p><div class="print-options"><label for="exclude">不列印的個案序號（選填）</label><input id="exclude" type="text" autocomplete="off" placeholder="例如：14、158、178；留空即列印全部"><p id="exclusion" class="muted">未排除任何個案。</p><p id="printcount" class="print-count">預計列印 — 張 A4</p></div><div class="actions"><button id="printall" class="print-primary" disabled>一鍵列印全部收據</button><button id="all" class="secondary" disabled>下載全部收據 Excel（含 0 元）</button></div><p class="muted">一鍵列印只輸出收據，無網站表頭、表尾。列印視窗請選 A4、直向、單面、100% 比例，確認「頁首及頁尾」未勾選，並核對預覽頁數。Excel 下載仍保留所有個案，不受列印排除設定影響。</p></section>
+<section><h2>03 一鍵列印全部收據</h2><p>預設包含全部個案（含 0 元及自費）。如有收據需要手動修改，可輸入序號排除，另外在下方下載該個案 Excel。</p><div class="print-options"><label for="exclude">不列印的個案序號（選填）</label><input id="exclude" type="text" autocomplete="off" placeholder="例如：14、158、178；留空即列印全部"><p id="exclusion" class="muted">未排除任何個案。</p><p id="printcount" class="print-count">預計列印 — 張 A4</p></div><div class="actions"><button id="printall" class="print-primary" disabled>一鍵列印全部收據</button><button id="all" class="secondary" disabled>下載全部收據 Excel（含 0 元）</button></div><p class="muted">一鍵列印只輸出收據，無網站表頭、表尾。直接讀取匯入 Excel 的字型、字級、欄寬、列高、框線、合併欄位及原始列印設定。列印視窗請選 A4、直向、單面、100% 比例，確認「頁首及頁尾」未勾選，並核對預覽頁數。瀏覽器字型及印表機可能造成細微差異；以 Excel 下載版的原始樣式為準。Excel 下載仍保留所有個案，不受列印排除設定影響。</p></section>
 <section><h2>04 指定個案收據（手動修改用）</h2><p>輸入一個或多個序號，例如 14、158、178。</p><div class="actions"><input type="text" id="find" autocomplete="off" placeholder="例如：14、158、178" style="flex:1;min-width:180px"><button id="one" disabled>下載指定個案收據</button></div><p id="selection" class="muted">請輸入序號。</p><div class="scroll"><table><thead><tr><th>序號</th><th>姓名</th><th>收據金額</th></tr></thead><tbody id="selectedlist"></tbody></table></div><p class="muted">一個序號直接下載獨立 Excel；多個序號則下載 ZIP，每位個案各自一份 Excel，方便分別修改、列印。請同步核對存根聯、客戶聯及大寫總額。</p></section>
-</div><p class="muted">個案資料在本機瀏覽器處理，不修改原始檔，也不執行巨集。</p></main><footer>網站製作人：王瑄葆｜最新修訂日期：115.12.02｜收據 V1.2（試用）</footer><div id="printroot" class="print-root" aria-hidden="true"></div>
+</div><p class="muted">個案資料在本機瀏覽器處理，不修改原始檔，也不執行巨集。</p></main><footer>網站製作人：王瑄葆｜最新修訂日期：115.12.02｜收據 V1.3（試用）</footer><div id="printroot" class="print-root" aria-hidden="true"></div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), NS="http://schemas.openxmlformats.org/spreadsheetml/2006/main", REL="http://schemas.openxmlformats.org/officeDocument/2006/relationships", PKG="http://schemas.openxmlformats.org/package/2006/relationships", norm=v=>String(v??"").trim(), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c])), parser=new DOMParser(),ser=new XMLSerializer();
@@ -68,7 +68,7 @@ function uppercase(total){let chars="零壹貳參肆伍陸柒捌玖";if(!Number.
 function receipt(s,c){
  let d=s.template.cloneNode(true),root=d.documentElement,keep=new Set(["sheetFormatPr","cols","sheetData","mergeCells","printOptions","pageMargins","pageSetup"]);
  for(let e of Array.from(root.children))if(!keep.has(e.localName))e.remove();
- const add=n=>d.createElementNS(NS,n);let pr=add("sheetPr"),pg=add("pageSetUpPr");pg.setAttribute("fitToPage","1");pr.append(pg);root.insertBefore(pr,root.firstChild);
+ const add=n=>d.createElementNS(NS,n);let pr=add("sheetPr"),originalPr=child(s.template.documentElement,"sheetPr"),originalPg=originalPr&&child(originalPr,"pageSetUpPr"),pg=originalPg?originalPg.cloneNode(true):add("pageSetUpPr");if(!originalPg)pg.setAttribute("fitToPage","1");pr.append(pg);root.insertBefore(pr,root.firstChild);
  let dim=add("dimension");dim.setAttribute("ref","A10:AC68");root.insertBefore(dim,pr.nextSibling);
  let data=child(root,"sheetData"), rows=new Map();
  for(let r of nodes(data,"row")){let n=+r.getAttribute("r");if(n<10||n>68){r.remove();continue}r.setAttribute("spans","1:29");rows.set(n,r);for(let cell of nodes(r,"c")){let a=cell.getAttribute("r"),[x]=addr(a);if(x>29){cell.remove();continue}let f=child(cell,"f"),value=s.temp.get(a);
@@ -78,7 +78,7 @@ function receipt(s,c){
  }}
  let cs=child(root,"cols");if(cs)for(let c of Array.from(cs.children)){if(+c.getAttribute("min")>29)c.remove();else if(+c.getAttribute("max")>29)c.setAttribute("max","29")}
  let ms=child(root,"mergeCells");if(ms){for(let m of Array.from(ms.children)){let [a,b]=m.getAttribute("ref").split(":"),[x,y]=addr(a),[xx,yy]=addr(b||a);if(x<1||xx>29||y<10||yy>68)m.remove()}ms.setAttribute("count",String(ms.children.length))}
- let setup=child(root,"pageSetup");if(!setup){setup=add("pageSetup");root.append(setup)}setup.removeAttributeNS(REL,"id");setup.removeAttribute("scale");setup.setAttribute("paperSize","9");setup.setAttribute("orientation","portrait");setup.setAttribute("fitToWidth","1");setup.setAttribute("fitToHeight","1");
+ let setup=child(root,"pageSetup");if(!setup){setup=add("pageSetup");root.append(setup)}setup.removeAttributeNS(REL,"id");if(!setup.hasAttribute("paperSize"))setup.setAttribute("paperSize","9");if(!setup.hasAttribute("orientation"))setup.setAttribute("orientation","portrait");
  function write(cell,v){for(let ch of Array.from(cell.children))ch.remove();cell.removeAttribute("t");if(v===undefined||v===null||v==="")return;if(typeof v==="number"){let a=add("v");a.textContent=String(v);cell.append(a)}else{cell.setAttribute("t","inlineStr");let i=add("is"),t=add("t");t.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:space","preserve");t.textContent=String(v);i.append(t);cell.append(i)}}
  function set(a,v){let [x,n]=addr(a),r=rows.get(n);if(!r)throw Error("範本缺少列 "+n);let cell=Array.from(r.children).find(z=>z.getAttribute("r")===a);if(!cell){cell=add("c");cell.setAttribute("r",a);let before=Array.from(r.children).find(z=>addr(z.getAttribute("r"))[0]>x);r.insertBefore(cell,before||null)}write(cell,v)}
  let receiptNo=String(+s.issue.slice(0,4)-1911)+s.issue.slice(5,7)+s.issue.slice(8,10)+String(c.no).padStart(3,"0");
@@ -165,34 +165,48 @@ function printStyles(s){
  function info(id){let xf=xfs[id]||xfs[0],f=fonts[+(xf?.getAttribute("fontId")||0)],b=borders[+(xf?.getAttribute("borderId")||0)],fill=fills[+(xf?.getAttribute("fillId")||0)],a=get(xf,"alignment"),fmt=+(xf?.getAttribute("numFmtId")||0);
  let pat=get(fill,"patternFill");return {font:val(f,"name")||"Microsoft JhengHei",size:Number(val(f,"sz"))||10,bold:flag(f,"b"),italic:flag(f,"i"),underline:flag(f,"u"),color:color(get(f,"color")),background:pat?.getAttribute("patternType")==="solid"?color(get(pat,"fgColor"),"transparent"):"transparent",border:b,h:a?.getAttribute("horizontal")||"general",v:a?.getAttribute("vertical")||"bottom",rotation:Number(a?.getAttribute("textRotation")||0),wrap:a?.getAttribute("wrapText")==="1",fmt,format:formats.get(fmt)||""}
  }
- function edge(info,side){let e=get(info.border,side),v=e?.getAttribute("style");if(!v||v==="none")return "";let width=v==="hair"?.3:v==="thin"?.55:v==="medium"?1.1:v==="thick"?1.6:v==="double"?1.8:0.65,style=v==="double"?"double":/dash/i.test(v)?"dashed":v==="dotted"?"dotted":"solid";return width+"pt "+style+" "+color(get(e,"color"))}
+ function edge(info,side){let e=get(info.border,side),v=e?.getAttribute("style");if(!v||v==="none")return null;let width=v==="hair"?.5:v==="thick"?3:v==="double"?3:/medium/i.test(v)?2:1;let dash=v==="dotted"?"1 2":/dashdotdot/i.test(v)?"5 2 1 2 1 2":/dashdot/i.test(v)?"5 2 1 2":/dash/i.test(v)?"4 3":"";return {width,dash,double:v==="double",color:color(get(e,"color"))}}
  function format(v,st){if(typeof v!=="number")return String(v??"");if(st.fmt===9||st.fmt===10||st.format.includes("%")){let digits=st.fmt===10||/0\.00%/.test(st.format)?2:/0\.0%/.test(st.format)?1:0;return (v*100).toFixed(digits)+"%"}if(st.fmt===2||st.fmt===4||/\.00/.test(st.format))return v.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:st.fmt===4||st.format.includes(",")});if(st.fmt===3||st.format.includes("#,##0"))return v.toLocaleString("en-US",{maximumFractionDigits:8});if(/\$|NT\$/.test(st.format)||[5,6,7,8,37,38,39,40].includes(st.fmt))return "$"+v.toLocaleString("en-US");return String(v)}
- return {info,edge,format}
+ return {info,edge,format,normal:info(0)}
 }
 function receiptPage(s,c,style){
  const d=xml(receipt(s,c)),r=d.documentElement,cellMap=new Map(nodes(d,"c").map(c=>[c.getAttribute("r"),c])),data=values(d,[]),mergeMap=new Map(),covered=new Set();
  for(let m of nodes(d,"mergeCell")){let [a,b]=m.getAttribute("ref").split(":"),[x,y]=addr(a),[xx,yy]=addr(b||a);mergeMap.set(a,{x,y,xx,yy});for(let j=y;j<=yy;j++)for(let i=x;i<=xx;i++)if(i!==x||j!==y)covered.add(colname(i)+j)}
  let def=child(r,"sheetFormatPr"),defaultWidth=Number(def?.getAttribute("defaultColWidth")||8.43),defaultHeight=Number(def?.getAttribute("defaultRowHeight")||15);
- let cw=Array(29).fill(Math.floor(defaultWidth*7+5)),rh=Array(59).fill(defaultHeight*96/72);
- for(let k of nodes(d,"col")){let min=+k.getAttribute("min"),max=+k.getAttribute("max"),w=+k.getAttribute("width");for(let i=Math.max(1,min);i<=Math.min(29,max);i++)if(Number.isFinite(w))cw[i-1]=k.getAttribute("hidden")==="1"?0:Math.floor(w*7+5)}
+ const ctx=document.createElement("canvas").getContext("2d"),normal=style.normal;ctx.font=normal.size+"pt "+JSON.stringify(normal.font);let measured=Math.round(Math.max(...Array.from("0123456789",v=>ctx.measureText(v).width)));const mdw=Number.isFinite(measured)&&measured>=5&&measured<=15?measured:7;const widthPx=w=>Math.floor((256*w+Math.floor(128/mdw))/256*mdw);let cw=Array(29).fill(widthPx(defaultWidth)),rh=Array(59).fill(defaultHeight*96/72);
+ for(let k of nodes(d,"col")){let min=+k.getAttribute("min"),max=+k.getAttribute("max"),w=+k.getAttribute("width");for(let i=Math.max(1,min);i<=Math.min(29,max);i++)if(Number.isFinite(w))cw[i-1]=k.getAttribute("hidden")==="1"?0:widthPx(w)}
  for(let k of nodes(d,"row")){let n=+k.getAttribute("r"),v=Number(k.getAttribute("ht")||defaultHeight);if(n>=10&&n<=68&&Number.isFinite(v))rh[n-10]=k.getAttribute("hidden")==="1"?0:v*96/72}
  const offsets=a=>a.reduce((p,v)=>[...p,p[p.length-1]+v],[0]),xs=offsets(cw),ys=offsets(rh),W=xs[29],H=ys[59];
  if(!W||!H)throw Error("收據列印範本尺寸異常");
- let scale=Math.min(190*96/25.4/W,270*96/25.4/H),mm=scale*25.4/96;
- let page=document.createElement("div");page.className="receipt-page";let canvas=document.createElement("div");canvas.className="receipt-canvas";canvas.style.cssText="width:"+(W*mm)+"mm;height:"+(H*mm)+"mm;left:"+((210-W*mm)/2)+"mm;top:"+((296-H*mm)/2)+"mm";page.append(canvas);
- const cellstyle=a=>style.info(Number(cellMap.get(a)?.getAttribute("s")||0)), useEdge=(st,end,side)=>style.edge(st,side)||style.edge(end,side);
+ let margins=child(r,"pageMargins"),setup=child(r,"pageSetup"),opts=child(r,"printOptions");const margin=(k,df)=>{let v=margins?.getAttribute(k);return v!==null&&v!==undefined&&Number.isFinite(+v)?+v*25.4:df};let ml=margin("left",3),mr=margin("right",5),mt=margin("top",9),mb=margin("bottom",9),baseScale=Number(setup?.getAttribute("scale")||100)/100;let scale=Math.min(baseScale,(210-ml-mr)*96/25.4/W,(296-mt-mb)*96/25.4/H),mm=scale*25.4/96;if(!Number.isFinite(scale)||scale<=0)throw Error("原始列印比例或邊界異常");let left=ml+(opts?.getAttribute("horizontalCentered")==="1"?Math.max(0,(210-ml-mr-W*mm)/2):0),top=mt+(opts?.getAttribute("verticalCentered")==="1"?Math.max(0,(296-mt-mb-H*mm)/2):0);
+ let page=document.createElement("div");page.className="receipt-page";let canvas=document.createElement("div");canvas.className="receipt-canvas";canvas.style.cssText="width:"+(W*mm)+"mm;height:"+(H*mm)+"mm;left:"+left+"mm;top:"+top+"mm";page.append(canvas);
+ const cache=new Map(),cellstyle=a=>{let id=Number(cellMap.get(a)?.getAttribute("s")||0);if(!cache.has(id))cache.set(id,style.info(id));return cache.get(id)};const merges=new Map();for(const m of mergeMap.values())for(let j=m.y;j<=m.yy;j++)for(let i=m.x;i<=m.xx;i++)merges.set(colname(i)+j,m);
  for(let y=10;y<=68;y++)for(let x=1;x<=29;x++){
   let a=colname(x)+y;if(covered.has(a)||!cellMap.has(a)&&!mergeMap.has(a))continue;
   let m=mergeMap.get(a)||{x,y,xx:x,yy:y},st=cellstyle(a),end=cellstyle(colname(m.xx)+m.yy),v=data.get(a),el=document.createElement("div");el.className="receipt-cell";
   let w=(xs[m.xx]-xs[x-1])*mm,hh=(ys[m.yy-9]-ys[y-10])*mm;if(w<=0||hh<=0)continue;
   el.style.left=xs[x-1]*mm+"mm";el.style.top=ys[y-10]*mm+"mm";el.style.width=w+"mm";el.style.height=hh+"mm";
-  el.style.background=st.background;el.style.color=st.color;el.style.fontFamily='"'+st.font.replace(/[";]/g,"")+'","Microsoft JhengHei","Noto Sans CJK TC",sans-serif';el.style.fontSize=(st.size*scale)+"pt";el.style.fontWeight=st.bold?"700":"400";el.style.fontStyle=st.italic?"italic":"normal";if(st.underline)el.style.textDecoration="underline";
+  el.style.background=st.background;el.style.color=st.color;const aliases={"標楷體":"DFKai-SB","新細明體":"PMingLiU","細明體":"MingLiU","微軟正黑體":"Microsoft JhengHei"};el.style.fontFamily=JSON.stringify(st.font)+","+(aliases[st.font]?JSON.stringify(aliases[st.font])+",":"")+"serif";el.style.fontSize=(st.size*scale)+"pt";el.style.fontWeight=st.bold?"700":"400";el.style.fontStyle=st.italic?"italic":"normal";if(st.underline)el.style.textDecoration="underline";
   el.style.alignItems=st.v==="top"?"flex-start":st.v==="center"?"center":"flex-end";
   let align=st.h==="center"||st.h==="centerContinuous"?"center":st.h==="right"||st.h==="general"&&typeof v==="number"?"right":"left";el.style.justifyContent=align==="center"?"center":align==="right"?"flex-end":"flex-start";el.style.textAlign=align;
-  for(let side of ["left","top","right","bottom"]){let edge=useEdge(st,end,side);if(edge)el.style.setProperty("border-"+side,edge)}
+  
   if(v!==undefined&&v!==null&&v!==""){let span=document.createElement("span");span.textContent=style.format(v,st);if(st.rotation===255){span.className="vertical";el.style.justifyContent="center";el.style.alignItems="center"}else if(st.rotation){span.style.transform="rotate("+(st.rotation>90?180-st.rotation:-st.rotation)+"deg)"}else if(!st.wrap){span.style.whiteSpace="pre-wrap"}el.append(span)}
-  if(el.childNodes.length||st.background!=="transparent"||el.style.borderLeft||el.style.borderRight||el.style.borderTop||el.style.borderBottom)canvas.append(el)
+  if(el.childNodes.length||st.background!=="transparent")canvas.append(el)
  }
+ // Render border segments from original individual and merged cells.
+ const SVG="http://www.w3.org/2000/svg",svg=document.createElementNS(SVG,"svg");svg.setAttribute("viewBox","0 0 "+W+" "+H);svg.style.cssText="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none";
+ const segments=new Map(), priority=e=>e.width*10+(e.double?2:e.dash?0:1);
+ function line(x1,y1,x2,y2,e){if(!e||x1===x2&&y1===y2)return;let key=[x1,y1,x2,y2].join(","),old=segments.get(key);if(!old||priority(e)>priority(old.e))segments.set(key,{x1,y1,x2,y2,e})}
+ for(let y=10;y<=68;y++)for(let x=1;x<=29;x++){
+  let a=colname(x)+y;if(!cellMap.has(a)||!cw[x-1]||!rh[y-10])continue;
+  let st=cellstyle(a),m=merges.get(a),x1=xs[x-1],x2=xs[x],y1=ys[y-10],y2=ys[y-9];
+  if(!m||x===m.x||xs[x-1]===xs[m.x-1])line(x1,y1,x1,y2,style.edge(st,"left"));
+  if(!m||x===m.xx||xs[x]===xs[m.xx])line(x2,y1,x2,y2,style.edge(st,"right"));
+  if(!m||y===m.y||ys[y-10]===ys[m.y-10])line(x1,y1,x2,y1,style.edge(st,"top"));
+  if(!m||y===m.yy||ys[y-9]===ys[m.yy-9])line(x1,y2,x2,y2,style.edge(st,"bottom"));
+ }
+ const groups=new Map();for(let {x1,y1,x2,y2,e} of segments.values()){let key=JSON.stringify(e),a=groups.get(key)||[];if(e.double){let dx=x1===x2?1:0,dy=y1===y2?1:0;for(let sign of [-1,1])a.push("M"+(x1+sign*dx)+" "+(y1+sign*dy)+"L"+(x2+sign*dx)+" "+(y2+sign*dy))}else a.push("M"+x1+" "+y1+"L"+x2+" "+y2);groups.set(key,a)}
+ for(let [key,parts] of groups){let e=JSON.parse(key),p=document.createElementNS(SVG,"path");p.setAttribute("d",parts.join(" "));p.setAttribute("fill","none");p.setAttribute("stroke",e.color);p.setAttribute("stroke-width",e.double?1:e.width);if(e.dash)p.setAttribute("stroke-dasharray",e.dash);svg.append(p)}canvas.append(svg);
  return page
 }
 function clearPrint(){$("printroot").replaceChildren()}
