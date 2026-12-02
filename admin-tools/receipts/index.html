@@ -7,9 +7,9 @@
 <section><h2>01 上傳整份服務明細</h2><input type="file" id="file" accept=".xlsm,.xlsx"><p class="muted">直接選擇每月完整 Excel（含「收據(居服及喘息)」），不用先整理，也不用匯入公司編號表。</p><p id="status" role="status">尚未上傳檔案</p><p id="errors" class="bad" role="alert"></p></section>
 <section><h2>印花稅章設定（首次使用設定一次）</h2><p class="muted">兩張公司章只儲存在此瀏覽器，不上傳至公開網站。請選取原始透明印章圖片；以後使用同一瀏覽器會自動套用。</p><div class="grid"><div><label for="stamp1">銀錢收據章（圖一）</label><input id="stamp1" type="file" accept="image/png,image/webp,image/jpeg"><img id="stampPreview1" alt="銀錢收據章預覽" style="max-width:125px;max-height:85px;display:none;margin-top:8px"><p id="stampState1" class="muted">尚未設定</p></div><div><label for="stamp2">應稅憑證章（圖二）</label><input id="stamp2" type="file" accept="image/png,image/webp,image/jpeg"><img id="stampPreview2" alt="應稅憑證章預覽" style="max-width:125px;max-height:85px;display:none;margin-top:8px"><p id="stampState2" class="muted">尚未設定</p></div></div><button id="clearstamps" class="secondary">清除本機印章</button><p id="stampStatus" class="muted" role="status"></p></section><div id="results" hidden>
 <section><h2>02 自動分析結果</h2><div class="grid"><div class="stat">全部個案<b id="count">—</b></div><div class="stat">自費個案<b id="self">—</b></div><div class="stat">0元個案<b id="zero">—</b></div><div class="stat">收據總金額<b id="sum">—</b></div></div><div class="grid" style="margin-top:18px"><div><h3>自費名單</h3><div class="scroll"><table><thead><tr><th>序號</th><th>姓名</th><th>自費金額</th></tr></thead><tbody id="selflist"></tbody></table></div></div><div><h3>0 元名單</h3><div class="scroll"><table><thead><tr><th>序號</th><th>姓名</th></tr></thead><tbody id="zerolist"></tbody></table></div></div></div><p id="listnote" class="muted"></p></section>
-<section><h2>03 線上列印（含章、含0元）</h2><p>直接列印所有未排除個案，包含 0 元、自費及一般收據；依應收總額自動套用印章至上下聯空白格，無須另選蓋章模式。如有收據需要手動修改，可輸入序號排除，另外在下方下載該個案 Excel。</p><div class="print-options"><label for="exclude">不列印的個案序號（選填）</label><input id="exclude" type="text" autocomplete="off" placeholder="例如：14、158、178；留空即列印全部"><p id="exclusion" class="muted">未排除任何個案。</p><p id="printcount" class="print-count">預計列印 — 張 A4</p></div><div class="grid" style="margin:16px 0"><div class="stat">250 元（含）以下・不蓋章<b id="tier0">—</b></div><div class="stat">251～1,000 元・銀錢收據章<b id="tier1">—</b></div><div class="stat">超過 1,000 元・兩種章<b id="tier2">—</b></div></div><p id="stampcheck" class="muted"></p><div class="actions"><button id="printall" class="print-primary" disabled>一鍵線上列印全部收據（含章、含0元）</button><button id="all" class="secondary" disabled>下載全部收據 Excel（含章、含0元）</button><button id="grouped" class="secondary" disabled>下載三類收據 ZIP（含章）</button></div><p class="muted">列印及批次下載依應收總額由低至高分組，各組內依原序號排列。符合金額的章將加在第一聯、第二聯各自的「機構」標題下方空白格，不遮住標題、負責人、經辦及原本欄線；手動修改用的指定個案 Excel 不會加章。</p><p class="muted">一鍵列印只輸出收據，無網站表頭、表尾。直接讀取匯入 Excel 的字型、字級、欄寬、列高、框線、合併欄位及原始列印設定。列印視窗請選 A4、直向、單面、100% 比例，確認「頁首及頁尾」未勾選，並核對預覽頁數。瀏覽器字型及印表機可能造成細微差異；以 Excel 下載版的原始樣式為準。Excel 批次下載仍保留所有個案，不受列印排除設定影響。</p></section>
+<section><h2>03 線上列印（含章、含0元）</h2><p>直接列印所有未排除個案，包含 0 元、自費及一般收據；依應收總額自動套用印章至上聯上方及下聯下方的紙張留白，無須另選蓋章模式。如有收據需要手動修改，可輸入序號排除，另外在下方下載該個案 Excel。</p><div class="print-options"><label for="exclude">不列印的個案序號（選填）</label><input id="exclude" type="text" autocomplete="off" placeholder="例如：14、158、178；留空即列印全部"><p id="exclusion" class="muted">未排除任何個案。</p><p id="printcount" class="print-count">預計列印 — 張 A4</p></div><div class="grid" style="margin:16px 0"><div class="stat">250 元（含）以下・不蓋章<b id="tier0">—</b></div><div class="stat">251～1,000 元・銀錢收據章<b id="tier1">—</b></div><div class="stat">超過 1,000 元・兩種章<b id="tier2">—</b></div></div><p id="stampcheck" class="muted"></p><div class="actions"><button id="printall" class="print-primary" disabled>一鍵線上列印全部收據（含章、含0元）</button><button id="all" class="secondary" disabled>下載全部收據 Excel（含章、含0元）</button><button id="grouped" class="secondary" disabled>下載三類收據 ZIP（含章）</button></div><p class="muted">列印及批次下載依應收總額由低至高分組，各組內依原序號排列。符合金額的章將加在上聯上方、下聯下方的紙張留白（圖一在左、圖二在右），原機構、負責人及經辦格保持空白；手動修改用的指定個案 Excel 不會加章。</p><p class="muted">一鍵列印只輸出收據，無網站表頭、表尾。直接讀取匯入 Excel 的字型、字級、欄寬、列高、框線、合併欄位及原始列印設定。列印視窗請選 A4、直向、單面、100% 比例，確認「頁首及頁尾」未勾選，並核對預覽頁數。瀏覽器字型及印表機可能造成細微差異；以 Excel 下載版的原始樣式為準。Excel 批次下載仍保留所有個案，不受列印排除設定影響。</p></section>
 <section><h2>04 指定個案收據（手動修改用）</h2><p>輸入一個或多個序號，例如 14、158、178。</p><div class="actions"><input type="text" id="find" autocomplete="off" placeholder="例如：14、158、178" style="flex:1;min-width:180px"><button id="one" disabled>下載指定個案收據</button></div><p id="selection" class="muted">請輸入序號。</p><div class="scroll"><table><thead><tr><th>序號</th><th>姓名</th><th>收據金額</th></tr></thead><tbody id="selectedlist"></tbody></table></div><p class="muted">一個序號直接下載獨立 Excel；多個序號則下載 ZIP，每位個案各自一份 Excel，方便分別修改、列印。此處下載不附帶任何印章，請在修改金額後依公司規定處理。請同步核對存根聯、客戶聯及大寫總額。</p></section>
-</div><p class="muted">個案資料在本機瀏覽器處理，不修改原始檔，也不執行巨集。</p></main><footer>網站製作人：王瑄葆｜最新修訂日期：115.12.02｜收據 V1.6（試用）</footer><div id="printroot" class="print-root" aria-hidden="true"></div>
+</div><p class="muted">個案資料在本機瀏覽器處理，不修改原始檔，也不執行巨集。</p></main><footer>網站製作人：王瑄葆｜最新修訂日期：115.12.02｜收據 V1.7（試用）</footer><div id="printroot" class="print-root" aria-hidden="true"></div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), NS="http://schemas.openxmlformats.org/spreadsheetml/2006/main", REL="http://schemas.openxmlformats.org/officeDocument/2006/relationships", PKG="http://schemas.openxmlformats.org/package/2006/relationships", norm=v=>String(v??"").trim(), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c])), parser=new DOMParser(),ser=new XMLSerializer();
@@ -122,10 +122,10 @@ function zipBook(s,cases,withStamps=false){
  let z=new JSZip(), names=cases.map(c=>String(c.no)+" "+c.name.replace(/[\\/?*\[\]:]/g,"_").slice(0,20)), n=cases.length;
  const stamped=withStamps?cases.map((c,i)=>({c,i:i+1})).filter(x=>tier(x.c)>0):[];if(withStamps&&requiredStamps(cases).length)throw Error('缺少必要印章');const content='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+ (s.theme?'<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>':'')+cases.map((c,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+ (stamped.length?'<Default Extension="png" ContentType="image/png"/>'+stamped.map(x=>'<Override PartName="/xl/drawings/drawing'+x.i+'.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>').join(''):'')+'</Types>';
  z.file("[Content_Types].xml",content);z.file("_rels/.rels",'<Relationships xmlns="'+PKG+'"><Relationship Id="rId1" Type="'+REL+'/officeDocument" Target="xl/workbook.xml"/></Relationships>');
- z.file("xl/workbook.xml",'<workbook xmlns="'+NS+'" xmlns:r="'+REL+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+names.map((v,i)=>'<sheet name="'+esc(v)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets><definedNames>'+names.map((v,i)=>'<definedName name="_xlnm.Print_Area" localSheetId="'+i+'">'+esc("'"+v.replaceAll("'","''")+"'!$A$10:$AC$68")+'</definedName>').join("")+'</definedNames></workbook>');
+ z.file("xl/workbook.xml",'<workbook xmlns="'+NS+'" xmlns:r="'+REL+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+names.map((v,i)=>'<sheet name="'+esc(v)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets><definedNames>'+names.map((v,i)=>'<definedName name="_xlnm.Print_Area" localSheetId="'+i+'">'+esc("'"+v.replaceAll("'","''")+"'!"+(withStamps&&tier(cases[i])>0?"$A$9:$AC$69":"$A$10:$AC$68"))+'</definedName>').join("")+'</definedNames></workbook>');
  z.file("xl/_rels/workbook.xml.rels",'<Relationships xmlns="'+PKG+'">'+cases.map((c,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+REL+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'<Relationship Id="rId'+(n+1)+'" Type="'+REL+'/styles" Target="styles.xml"/>'+(s.theme?'<Relationship Id="rId'+(n+2)+'" Type="'+REL+'/theme" Target="theme/theme1.xml"/>':'')+'</Relationships>');
  z.file("xl/styles.xml",s.styles);if(s.theme)z.file("xl/theme/theme1.xml",s.theme);
- cases.forEach((c,i)=>{let body=receipt(s,c),n=i+1;if(withStamps&&tier(c)>0){let d=xml(body),dr=d.createElementNS(NS,"drawing");dr.setAttributeNS(REL,"r:id","rIdStamp");d.documentElement.append(dr);body=ser.serializeToString(d);addStampDrawing(z,s,c,n)}z.file("xl/worksheets/sheet"+n+".xml",body)});
+ cases.forEach((c,i)=>{let body=receipt(s,c),n=i+1;if(withStamps&&tier(c)>0){let d=xml(body),layout=stampedSheet(s,c,d),dr=d.createElementNS(NS,"drawing");dr.setAttributeNS(REL,"r:id","rIdStamp");d.documentElement.append(dr);body=ser.serializeToString(d);addStampDrawing(z,s,c,n,layout)}z.file("xl/worksheets/sheet"+n+".xml",body)});
  if(stamped.length){for(let i=0;i<Math.max(...stamped.map(x=>tier(x.c)));i++)z.file("xl/media/stamp"+(i+1)+".png",stamps[i].url.split(",")[1],{base64:true})}
  return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",compression:"DEFLATE"})
 }
@@ -137,22 +137,45 @@ function stampGrid(s){
  for(let k of nodes(s.template,"row")){let n=+k.getAttribute("r"),v=Number(k.getAttribute("ht")||defaultHeight);if(n>=10&&n<=68&&Number.isFinite(v))rh[n-10]=k.getAttribute("hidden")==="1"?0:v*96/72}
  const offsets=a=>a.reduce((p,v)=>[...p,p[p.length-1]+v],[0]);return {xs:offsets(cw),ys:offsets(rh),cw,rh}
 }
-function stampPositions(c,xs,ys){
+function stampBoxes(c,left,top,bottom){
+ // A4 paper coordinates (mm). Two independent horizontal slots in the exterior white space.
  let n=tier(c),out=[];if(!n)return out;
- // Verified source receipt merged blank cells: Y16:AB24 and Y46:AB54.
- for(let start of [16,46]){
-  let x=xs[24],y=ys[start-10],w=xs[28]-x,h=ys[start+9-10]-y;
-  if(w<=0||h<=0)throw Error("原收據機構印章區域不符合預期");
-  let slot=h/n;
-  for(let i=0;i<n;i++){let st=stamps[i];if(!st)throw Error("缺少印章");let factor=Math.min(w*.90/st.w,slot*.87/st.h),ww=st.w*factor,hh=st.h*factor;out.push({i,x:x+(w-ww)/2,y:y+i*slot+(slot-hh)/2,w:ww,h:hh})}
+ const slots=[{x:6,w:48},{x:63,w:59}];
+ for(let band of [{y:5,h:Math.min(26,top-7)},{y:bottom+2,h:Math.min(27,291-bottom-2)}]){
+  if(band.h<8)throw Error("原始收據上下留白不足，無法安全放置印章");
+  for(let i=0;i<n;i++){let st=stamps[i];if(!st)throw Error("缺少印章");let slot=slots[i],k=Math.min(slot.w/st.w,band.h/st.h),w=st.w*k,h=st.h*k;
+   out.push({i,x:slot.x+(slot.w-w)/2,y:band.y+(band.h-h)/2,w,h})}
  }
  return out
 }
-function addStampDrawing(z,s,c,n){
- const {xs,ys,cw,rh}=stampGrid(s),pos=stampPositions(c,xs,ys),XDR="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing",A="http://schemas.openxmlformats.org/drawingml/2006/main";
+function stampedGeometry(s){
+ let {xs,ys,cw,rh}=stampGrid(s),r=s.template.documentElement,W=xs[29],H=ys[59],margins=child(r,"pageMargins"),setup=child(r,"pageSetup"),opts=child(r,"printOptions");
+ const margin=(k,df)=>{let v=margins?.getAttribute(k);return v!==null&&v!==undefined&&Number.isFinite(+v)?+v*25.4:df};
+ let ml=margin("left",3),mr=margin("right",5),mt=margin("top",9),mb=margin("bottom",9),scale=Math.min(Number(setup?.getAttribute("scale")||100)/100,(210-ml-mr)*96/25.4/W,(296-mt-mb)*96/25.4/H),mm=scale*25.4/96;
+ let left=ml+(opts?.getAttribute("horizontalCentered")==="1"?Math.max(0,(210-ml-mr-W*mm)/2):0),top=mt+(opts?.getAttribute("verticalCentered")==="1"?Math.max(0,(296-mt-mb-H*mm)/2):0);
+ if(!Number.isFinite(mm)||mm<=0)throw Error("原始列印範本尺寸異常");
+ return {xs,ys,cw,rh,mm,left,top,bottom:top+H*mm}
+}
+function stampedSheet(s,c,d){
+ // Insert only two blank stamp rows outside the original receipt range. Original A10:AC68 cells/styles remain untouched.
+ let g=stampedGeometry(s),positions=stampBoxes(c,g.left,g.top,g.bottom),root=d.documentElement,sd=child(root,"sheetData"),make=(n,ht)=>{let e=d.createElementNS(NS,"row");e.setAttribute("r",String(n));e.setAttribute("ht",String(ht));e.setAttribute("customHeight","1");return e};
+ let topEdge=3,bottomEdge=293,topHeight=(g.top-topEdge)/g.mm*72/96,bottomHeight=(bottomEdge-g.bottom)/g.mm*72/96;
+ if(topHeight<=0||bottomHeight<=0||topHeight>409||bottomHeight>409)throw Error("印章留白列高超出範圍");
+ sd.insertBefore(make(9,topHeight),sd.firstChild);sd.append(make(69,bottomHeight));
+ let dim=child(root,"dimension");if(dim)dim.setAttribute("ref","A9:AC69");
+ let margins=child(root,"pageMargins");if(margins){margins.setAttribute("top",String(topEdge/25.4));margins.setAttribute("bottom",String((297-bottomEdge)/25.4))}
+ let opts=child(root,"printOptions");if(opts)opts.setAttribute("verticalCentered","0");
+ let setup=child(root,"pageSetup");if(setup){setup.setAttribute("fitToWidth","1");setup.setAttribute("fitToHeight","1")}
+ return {g,positions,topEdge,bottomEdge,topHeight,bottomHeight}
+}
+function addStampDrawing(z,s,c,n,layout){
+ const {g,positions,topEdge,bottomEdge}=layout,{xs,ys,mm,left,top,bottom}=g;
+ // Convert paper positions into anchors in the added top/bottom blank rows, not receipt content.
+ const pos=positions.map(p=>({i:p.i,x:Math.max(0,(p.x-left)/mm),y:p.y<top?(p.y-topEdge)/mm:(p.y-bottom)/mm,row:p.y<top?8:68,w:p.w/mm,h:p.h/mm}));
+ const XDR="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing",A="http://schemas.openxmlformats.org/drawingml/2006/main";
  const find=(offsets,v)=>{for(let i=0;i<offsets.length-1;i++)if(v>=offsets[i]&&v<offsets[i+1])return i;return offsets.length-2},emu=v=>Math.round(v*9525);
  let drawing='<xdr:wsDr xmlns:xdr="'+XDR+'" xmlns:a="'+A+'" xmlns:r="'+REL+'">';
- for(let [i,p] of pos.entries()){let col=find(xs,p.x),row=find(ys,p.y),w=emu(p.w),hh=emu(p.h);drawing+='<xdr:oneCellAnchor><xdr:from><xdr:col>'+col+'</xdr:col><xdr:colOff>'+emu(p.x-xs[col])+'</xdr:colOff><xdr:row>'+(row+9)+'</xdr:row><xdr:rowOff>'+emu(p.y-ys[row])+'</xdr:rowOff></xdr:from><xdr:ext cx="'+w+'" cy="'+hh+'"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="'+(i+1)+'" name="印花稅章 '+(i+1)+'"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId'+(p.i+1)+'"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+w+'" cy="'+hh+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>'}
+ for(let [i,p] of pos.entries()){let col=find(xs,p.x),w=emu(p.w),hh=emu(p.h);drawing+='<xdr:oneCellAnchor><xdr:from><xdr:col>'+col+'</xdr:col><xdr:colOff>'+emu(p.x-xs[col])+'</xdr:colOff><xdr:row>' +p.row+'</xdr:row><xdr:rowOff>'+emu(p.y)+'</xdr:rowOff></xdr:from><xdr:ext cx="'+w+'" cy="'+hh+'"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="'+(i+1)+'" name="印花稅章 '+(i+1)+'"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId'+(p.i+1)+'"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+w+'" cy="'+hh+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>'}
  z.file("xl/drawings/drawing"+n+".xml",drawing+"</xdr:wsDr>");
  z.file("xl/worksheets/_rels/sheet"+n+".xml.rels",'<Relationships xmlns="'+PKG+'"><Relationship Id="rIdStamp" Type="'+REL+'/drawing" Target="../drawings/drawing'+n+'.xml"/></Relationships>');
  z.file("xl/drawings/_rels/drawing"+n+".xml.rels",'<Relationships xmlns="'+PKG+'">'+Array.from({length:tier(c)},(_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+REL+'/image" Target="../media/stamp'+(i+1)+'.png"/>').join("")+'</Relationships>');
@@ -263,7 +286,7 @@ function receiptPage(s,c,style){
  }
  const groups=new Map();for(let {x1,y1,x2,y2,e} of segments.values()){let key=JSON.stringify(e),a=groups.get(key)||[];if(e.double){let dx=x1===x2?2/3:0,dy=y1===y2?2/3:0;for(let sign of [-1,1])a.push("M"+(x1+sign*dx)+" "+(y1+sign*dy)+"L"+(x2+sign*dx)+" "+(y2+sign*dy))}else a.push("M"+x1+" "+y1+"L"+x2+" "+y2);groups.set(key,a)}
  for(let [key,parts] of groups){let e=JSON.parse(key),p=document.createElementNS(SVG,"path");p.setAttribute("d",parts.join(" "));p.setAttribute("fill","none");p.setAttribute("stroke",e.color);p.setAttribute("stroke-width",e.double?2/3:e.width);p.setAttribute("stroke-linecap","butt");if(e.dash)p.setAttribute("stroke-dasharray",e.dash);svg.append(p)}canvas.append(svg);
- for(let p of stampPositions(c,xs,ys)){let im=document.createElement("img");im.src=stamps[p.i].url;im.alt="";im.style.cssText="position:absolute;left:"+p.x*mm+"mm;top:"+p.y*mm+"mm;width:"+p.w*mm+"mm;height:"+p.h*mm+"mm;object-fit:contain;pointer-events:none";canvas.append(im)}
+ for(let p of stampBoxes(c,left,top,top+H*mm)){let im=document.createElement("img");im.src=stamps[p.i].url;im.alt="";im.style.cssText="position:absolute;left:"+p.x+"mm;top:"+p.y+"mm;width:"+p.w+"mm;height:"+p.h+"mm;object-fit:contain;pointer-events:none";page.append(im)}
  return page
 }
 function clearPrint(){$("printroot").replaceChildren()}
