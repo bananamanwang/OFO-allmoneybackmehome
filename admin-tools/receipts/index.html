@@ -5,16 +5,42 @@
 @media print{html,body{margin:0!important;padding:0!important;width:210mm!important;background:white!important;color:black!important}body>*:not(.print-root){display:none!important}.print-root{display:block!important;margin:0!important;padding:0!important}.receipt-page{width:210mm;height:296mm;overflow:hidden;break-inside:avoid;page-break-inside:avoid;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}.receipt-page:last-child{break-after:auto;page-break-after:auto}}
 </style></head><body><header><small>OFO · HOME CARE</small><h1>收據製作與列印</h1>居服及喘息收據・包含0元・單張編輯</header><nav><a href="../">平台首頁</a><a href="../../excel-checker/">算薪</a><a href="https://ofo-newcase-assistant.bananamanwang.chatgpt.site/">新案</a><a href="../#billing">收費</a><a href="./" aria-current="page">收據</a></nav><main>
 <section><h2>01 上傳整份服務明細</h2><input type="file" id="file" accept=".xlsm,.xlsx"><p class="muted">直接選擇每月完整 Excel（含「收據(居服及喘息)」），不用先整理，也不用匯入公司編號表。</p><p id="status" role="status">尚未上傳檔案</p><p id="errors" class="bad" role="alert"></p></section>
-<div id="results" hidden>
+<section><h2>印花稅章設定（首次使用設定一次）</h2><p class="muted">兩張公司章只儲存在此瀏覽器，不上傳至公開網站。請選取原始透明印章圖片；以後使用同一瀏覽器會自動套用。</p><div class="grid"><div><label for="stamp1">銀錢收據章（圖一）</label><input id="stamp1" type="file" accept="image/png,image/webp,image/jpeg"><img id="stampPreview1" alt="銀錢收據章預覽" style="max-width:125px;max-height:85px;display:none;margin-top:8px"><p id="stampState1" class="muted">尚未設定</p></div><div><label for="stamp2">應稅憑證章（圖二）</label><input id="stamp2" type="file" accept="image/png,image/webp,image/jpeg"><img id="stampPreview2" alt="應稅憑證章預覽" style="max-width:125px;max-height:85px;display:none;margin-top:8px"><p id="stampState2" class="muted">尚未設定</p></div></div><button id="clearstamps" class="secondary">清除本機印章</button><p id="stampStatus" class="muted" role="status"></p></section><div id="results" hidden>
 <section><h2>02 自動分析結果</h2><div class="grid"><div class="stat">全部個案<b id="count">—</b></div><div class="stat">自費個案<b id="self">—</b></div><div class="stat">0元個案<b id="zero">—</b></div><div class="stat">收據總金額<b id="sum">—</b></div></div><div class="grid" style="margin-top:18px"><div><h3>自費名單</h3><div class="scroll"><table><thead><tr><th>序號</th><th>姓名</th><th>自費金額</th></tr></thead><tbody id="selflist"></tbody></table></div></div><div><h3>0 元名單</h3><div class="scroll"><table><thead><tr><th>序號</th><th>姓名</th></tr></thead><tbody id="zerolist"></tbody></table></div></div></div><p id="listnote" class="muted"></p></section>
-<section><h2>03 一鍵列印全部收據</h2><p>預設包含全部個案（含 0 元及自費）。如有收據需要手動修改，可輸入序號排除，另外在下方下載該個案 Excel。</p><div class="print-options"><label for="exclude">不列印的個案序號（選填）</label><input id="exclude" type="text" autocomplete="off" placeholder="例如：14、158、178；留空即列印全部"><p id="exclusion" class="muted">未排除任何個案。</p><p id="printcount" class="print-count">預計列印 — 張 A4</p></div><div class="actions"><button id="printall" class="print-primary" disabled>一鍵列印全部收據</button><button id="all" class="secondary" disabled>下載全部收據 Excel（含 0 元）</button></div><p class="muted">一鍵列印只輸出收據，無網站表頭、表尾。直接讀取匯入 Excel 的字型、字級、欄寬、列高、框線、合併欄位及原始列印設定。列印視窗請選 A4、直向、單面、100% 比例，確認「頁首及頁尾」未勾選，並核對預覽頁數。瀏覽器字型及印表機可能造成細微差異；以 Excel 下載版的原始樣式為準。Excel 下載仍保留所有個案，不受列印排除設定影響。</p></section>
-<section><h2>04 指定個案收據（手動修改用）</h2><p>輸入一個或多個序號，例如 14、158、178。</p><div class="actions"><input type="text" id="find" autocomplete="off" placeholder="例如：14、158、178" style="flex:1;min-width:180px"><button id="one" disabled>下載指定個案收據</button></div><p id="selection" class="muted">請輸入序號。</p><div class="scroll"><table><thead><tr><th>序號</th><th>姓名</th><th>收據金額</th></tr></thead><tbody id="selectedlist"></tbody></table></div><p class="muted">一個序號直接下載獨立 Excel；多個序號則下載 ZIP，每位個案各自一份 Excel，方便分別修改、列印。請同步核對存根聯、客戶聯及大寫總額。</p></section>
-</div><p class="muted">個案資料在本機瀏覽器處理，不修改原始檔，也不執行巨集。</p></main><footer>網站製作人：王瑄葆｜最新修訂日期：115.12.02｜收據 V1.4（試用）</footer><div id="printroot" class="print-root" aria-hidden="true"></div>
+<section><h2>03 一鍵列印全部收據</h2><p>預設包含全部個案（含 0 元及自費）。如有收據需要手動修改，可輸入序號排除，另外在下方下載該個案 Excel。</p><div class="print-options"><label for="exclude">不列印的個案序號（選填）</label><input id="exclude" type="text" autocomplete="off" placeholder="例如：14、158、178；留空即列印全部"><p id="exclusion" class="muted">未排除任何個案。</p><p id="printcount" class="print-count">預計列印 — 張 A4</p></div><div class="grid" style="margin:16px 0"><div class="stat">250 元（含）以下・不蓋章<b id="tier0">—</b></div><div class="stat">251～1,000 元・銀錢收據章<b id="tier1">—</b></div><div class="stat">超過 1,000 元・兩種章<b id="tier2">—</b></div></div><p id="stampcheck" class="muted"></p><div class="actions"><button id="printall" class="print-primary" disabled>一鍵列印全部收據</button><button id="all" class="secondary" disabled>下載全部收據 Excel（含章、含0元）</button><button id="grouped" class="secondary" disabled>下載三類收據 ZIP（含章）</button></div><p class="muted">列印及批次下載依應收總額由低至高分組，各組內依原序號排列。符合金額的章將加在第一、第二聯的機構空白欄；手動修改用的指定個案 Excel 不會加章。</p><p class="muted">一鍵列印只輸出收據，無網站表頭、表尾。直接讀取匯入 Excel 的字型、字級、欄寬、列高、框線、合併欄位及原始列印設定。列印視窗請選 A4、直向、單面、100% 比例，確認「頁首及頁尾」未勾選，並核對預覽頁數。瀏覽器字型及印表機可能造成細微差異；以 Excel 下載版的原始樣式為準。Excel 批次下載仍保留所有個案，不受列印排除設定影響。</p></section>
+<section><h2>04 指定個案收據（手動修改用）</h2><p>輸入一個或多個序號，例如 14、158、178。</p><div class="actions"><input type="text" id="find" autocomplete="off" placeholder="例如：14、158、178" style="flex:1;min-width:180px"><button id="one" disabled>下載指定個案收據</button></div><p id="selection" class="muted">請輸入序號。</p><div class="scroll"><table><thead><tr><th>序號</th><th>姓名</th><th>收據金額</th></tr></thead><tbody id="selectedlist"></tbody></table></div><p class="muted">一個序號直接下載獨立 Excel；多個序號則下載 ZIP，每位個案各自一份 Excel，方便分別修改、列印。此處下載不附帶任何印章，請在修改金額後依公司規定處理。請同步核對存根聯、客戶聯及大寫總額。</p></section>
+</div><p class="muted">個案資料在本機瀏覽器處理，不修改原始檔，也不執行巨集。</p></main><footer>網站製作人：王瑄葆｜最新修訂日期：115.12.02｜收據 V1.5（試用）</footer><div id="printroot" class="print-root" aria-hidden="true"></div>
 <script>
 "use strict";
 const $=id=>document.getElementById(id), NS="http://schemas.openxmlformats.org/spreadsheetml/2006/main", REL="http://schemas.openxmlformats.org/officeDocument/2006/relationships", PKG="http://schemas.openxmlformats.org/package/2006/relationships", norm=v=>String(v??"").trim(), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c])), parser=new DOMParser(),ser=new XMLSerializer();
 const nodes=(d,n)=>Array.from(d.getElementsByTagNameNS(NS,n)), child=(d,n)=>Array.from(d.children).find(x=>x.localName===n), xml=s=>{let d=parser.parseFromString(s,"application/xml");if(d.getElementsByTagName("parsererror").length)throw Error("Excel XML 解析失敗");return d}, colnum=a=>Array.from(a).reduce((n,c)=>n*26+c.charCodeAt(0)-64,0), colname=i=>{let s="";for(;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s}, addr=a=>{let m=/^([A-Z]+)(\d+)$/.exec(a);return m?[colnum(m[1]),+m[2]]:[0,0]};
 let state=null, token=0,busy=false;
+
+const STAMP_KEY="ofo_receipt_stamps_v1",tiers=["250元以下","251至1000元","1000元以上"];
+const tier=c=>c.total<=250?0:c.total<=1000?1:2;
+const sortTiers=cases=>[...cases].sort((a,b)=>tier(a)-tier(b)||a.no-b.no);
+let stamps=[null,null],stampLoading=0;
+try{let saved=JSON.parse(localStorage.getItem(STAMP_KEY)||"null");if(Array.isArray(saved))stamps=[0,1].map(i=>{let v=saved[i];return v&&typeof v.url==="string"&&v.url.startsWith("data:image/png;base64,")&&v.w>0&&v.h>0?v:null})}catch(e){}
+function requiredStamps(cases){let max=cases.reduce((m,c)=>Math.max(m,tier(c)),0);return Array.from({length:max},(_,i)=>i).filter(i=>!stamps[i])}
+function stampUI(){for(let i=0;i<2;i++){let img=$("stampPreview"+(i+1)),v=stamps[i];if(v){img.src=v.url;img.style.display="block"}else{img.removeAttribute("src");img.style.display="none"}$("stampState"+(i+1)).textContent=v?"已設定":"尚未設定"}}
+function saveStamps(){try{localStorage.setItem(STAMP_KEY,JSON.stringify(stamps));$("stampStatus").textContent="已儲存在此瀏覽器；下次使用會自動套用。"}catch(e){$("stampStatus").textContent="無法永久儲存，本次工作階段仍可使用；下次需重新選取。"}}
+async function prepareStamp(file){
+ if(!file||file.size>10*1024*1024)throw Error("請選擇 10MB 以下的印章圖片");
+ let url=URL.createObjectURL(file),im=new Image();
+ try{im.src=url;await im.decode();if(!im.naturalWidth||!im.naturalHeight)throw Error("圖片尺寸異常");
+ let ca=document.createElement("canvas"),ratio=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));ca.width=Math.max(1,Math.round(im.naturalWidth*ratio));ca.height=Math.max(1,Math.round(im.naturalHeight*ratio));let ctx=ca.getContext("2d",{willReadFrequently:true});ctx.drawImage(im,0,0,ca.width,ca.height);
+ let data=ctx.getImageData(0,0,ca.width,ca.height).data,cols=new Uint32Array(ca.width),rows=new Uint32Array(ca.height);
+ for(let y=0;y<ca.height;y++)for(let x=0;x<ca.width;x++){let i=(y*ca.width+x)*4;if(data[i+3]>60&&data[i+2]>data[i]+15&&data[i+2]>data[i+1]+10){cols[x]++;rows[y]++}}
+ let xs=[],ys=[];for(let x=0;x<cols.length;x++)if(cols[x]>Math.max(3,ca.height*.01))xs.push(x);for(let y=0;y<rows.length;y++)if(rows[y]>Math.max(3,ca.width*.01))ys.push(y);
+ let l=xs.length?Math.max(0,xs[0]-5):0,t=ys.length?Math.max(0,ys[0]-5):0,rr=xs.length?Math.min(ca.width,xs.at(-1)+6):ca.width,bb=ys.length?Math.min(ca.height,ys.at(-1)+6):ca.height;
+ let w=rr-l,hh=bb-t;if(w<20||hh<20)throw Error("印章有效範圍過小");let out=document.createElement("canvas"),k=Math.min(1,750/Math.max(w,hh));out.width=Math.round(w*k);out.height=Math.round(hh*k);out.getContext("2d").drawImage(ca,l,t,w,hh,0,0,out.width,out.height);
+ return {url:out.toDataURL("image/png"),w:out.width,h:out.height}
+ }finally{URL.revokeObjectURL(url)}
+}
+for(let i=0;i<2;i++)$("stamp"+(i+1)).onchange=async()=>{let f=$("stamp"+(i+1)).files[0];if(!f)return;stampLoading++;toggle();try{stamps[i]=await prepareStamp(f);saveStamps();stampUI()}catch(e){$("stampStatus").textContent="印章讀取失敗："+e.message}finally{stampLoading--;toggle()}};
+$("clearstamps").onclick=()=>{if(busy||stampLoading)return;stamps=[null,null];try{localStorage.removeItem(STAMP_KEY)}catch(e){}for(let i=1;i<=2;i++)$("stamp"+i).value="";stampUI();$("stampStatus").textContent="已清除本機印章。";toggle()};
+stampUI();
+
 function values(d,ss){let m=new Map();for(const c of nodes(d,"c")){let v=child(c,"v"),t=c.getAttribute("t"),a=c.getAttribute("r");if(t==="e"){m.set(a,{error:v?.textContent||"公式錯誤"});continue}if(t==="inlineStr"){m.set(a,nodes(c,"t").map(t=>t.textContent).join(""));continue}if(!v||v.textContent==="")continue;let x=v.textContent;m.set(a,t==="s"?ss[+x]:t==="str"?x:t==="b"?x==="1":Number(x))}return m}
 function number(v,label){if(v===null||v===undefined||v==="")return 0;let n=Number(v);if(!Number.isFinite(n)||n<0)throw Error(label+"：數值異常");return n}
 const trunc=x=>Math.floor(x+1e-8);
@@ -92,15 +118,43 @@ function receipt(s,c){
  }
  return ser.serializeToString(d)
 }
-function zipBook(s,cases){
+function zipBook(s,cases,withStamps=false){
  let z=new JSZip(), names=cases.map(c=>String(c.no)+" "+c.name.replace(/[\\/?*\[\]:]/g,"_").slice(0,20)), n=cases.length;
- const content='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+ (s.theme?'<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>':'')+cases.map((c,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'</Types>';
+ const stamped=withStamps?cases.map((c,i)=>({c,i:i+1})).filter(x=>tier(x.c)>0):[];if(withStamps&&requiredStamps(cases).length)throw Error('缺少必要印章');const content='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+ (s.theme?'<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>':'')+cases.map((c,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+ (stamped.length?'<Default Extension="png" ContentType="image/png"/>'+stamped.map(x=>'<Override PartName="/xl/drawings/drawing'+x.i+'.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>').join(''):'')+'</Types>';
  z.file("[Content_Types].xml",content);z.file("_rels/.rels",'<Relationships xmlns="'+PKG+'"><Relationship Id="rId1" Type="'+REL+'/officeDocument" Target="xl/workbook.xml"/></Relationships>');
  z.file("xl/workbook.xml",'<workbook xmlns="'+NS+'" xmlns:r="'+REL+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+names.map((v,i)=>'<sheet name="'+esc(v)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets><definedNames>'+names.map((v,i)=>'<definedName name="_xlnm.Print_Area" localSheetId="'+i+'">'+esc("'"+v.replaceAll("'","''")+"'!$A$10:$AC$68")+'</definedName>').join("")+'</definedNames></workbook>');
  z.file("xl/_rels/workbook.xml.rels",'<Relationships xmlns="'+PKG+'">'+cases.map((c,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+REL+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'<Relationship Id="rId'+(n+1)+'" Type="'+REL+'/styles" Target="styles.xml"/>'+(s.theme?'<Relationship Id="rId'+(n+2)+'" Type="'+REL+'/theme" Target="theme/theme1.xml"/>':'')+'</Relationships>');
  z.file("xl/styles.xml",s.styles);if(s.theme)z.file("xl/theme/theme1.xml",s.theme);
- cases.forEach((c,i)=>z.file("xl/worksheets/sheet"+(i+1)+".xml",receipt(s,c)));
+ cases.forEach((c,i)=>{let body=receipt(s,c),n=i+1;if(withStamps&&tier(c)>0){let d=xml(body),dr=d.createElementNS(NS,"drawing");dr.setAttributeNS(REL,"r:id","rIdStamp");d.documentElement.append(dr);body=ser.serializeToString(d);addStampDrawing(z,s,c,n)}z.file("xl/worksheets/sheet"+n+".xml",body)});
+ if(stamped.length){for(let i=0;i<Math.max(...stamped.map(x=>tier(x.c)));i++)z.file("xl/media/stamp"+(i+1)+".png",stamps[i].url.split(",")[1],{base64:true})}
  return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",compression:"DEFLATE"})
+}
+function stampGrid(s){
+ let r=s.template.documentElement,def=child(r,"sheetFormatPr"),defaultWidth=Number(def?.getAttribute("defaultColWidth")||8.43),defaultHeight=Number(def?.getAttribute("defaultRowHeight")||15),normal=printStyles(s).normal,ctx=document.createElement("canvas").getContext("2d");ctx.font=normal.size+"pt "+JSON.stringify(normal.font);
+ let measured=Math.round(Math.max(...Array.from("0123456789",v=>ctx.measureText(v).width))),mdw=Number.isFinite(measured)&&measured>=5&&measured<=15?measured:7,widthPx=w=>Math.floor((256*w+Math.floor(128/mdw))/256*mdw);
+ let cw=Array(29).fill(widthPx(defaultWidth)),rh=Array(59).fill(defaultHeight*96/72);
+ for(let k of nodes(s.template,"col")){let min=+k.getAttribute("min"),max=+k.getAttribute("max"),w=+k.getAttribute("width");for(let i=Math.max(1,min);i<=Math.min(29,max);i++)if(Number.isFinite(w))cw[i-1]=k.getAttribute("hidden")==="1"?0:widthPx(w)}
+ for(let k of nodes(s.template,"row")){let n=+k.getAttribute("r"),v=Number(k.getAttribute("ht")||defaultHeight);if(n>=10&&n<=68&&Number.isFinite(v))rh[n-10]=k.getAttribute("hidden")==="1"?0:v*96/72}
+ const offsets=a=>a.reduce((p,v)=>[...p,p[p.length-1]+v],[0]);return {xs:offsets(cw),ys:offsets(rh),cw,rh}
+}
+function stampPositions(c,xs,ys){
+ let n=tier(c),out=[];if(!n)return out;
+ for(let start of [16,46]){
+  let x=xs[24],y=ys[start-10],w=xs[28]-x,h=ys[start+9-10]-y;
+  if(w<=0||h<=0)throw Error("原收據機構印章區域不符合預期");
+  let slot=h/n;
+  for(let i=0;i<n;i++){let st=stamps[i];if(!st)throw Error("缺少印章");let factor=Math.min(w*.90/st.w,slot*.87/st.h),ww=st.w*factor,hh=st.h*factor;out.push({i,x:x+(w-ww)/2,y:y+i*slot+(slot-hh)/2,w:ww,h:hh})}
+ }
+ return out
+}
+function addStampDrawing(z,s,c,n){
+ const {xs,ys,cw,rh}=stampGrid(s),pos=stampPositions(c,xs,ys),XDR="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing",A="http://schemas.openxmlformats.org/drawingml/2006/main";
+ const find=(offsets,v)=>{for(let i=0;i<offsets.length-1;i++)if(v>=offsets[i]&&v<offsets[i+1])return i;return offsets.length-2},emu=v=>Math.round(v*9525);
+ let drawing='<xdr:wsDr xmlns:xdr="'+XDR+'" xmlns:a="'+A+'" xmlns:r="'+REL+'">';
+ for(let [i,p] of pos.entries()){let col=find(xs,p.x),row=find(ys,p.y),w=emu(p.w),hh=emu(p.h);drawing+='<xdr:oneCellAnchor><xdr:from><xdr:col>'+col+'</xdr:col><xdr:colOff>'+emu(p.x-xs[col])+'</xdr:colOff><xdr:row>'+(row+9)+'</xdr:row><xdr:rowOff>'+emu(p.y-ys[row])+'</xdr:rowOff></xdr:from><xdr:ext cx="'+w+'" cy="'+hh+'"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="'+(i+1)+'" name="印花稅章 '+(i+1)+'"/><xdr:cNvPicPr><a:picLocks noChangeAspect="1"/></xdr:cNvPicPr></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="rId'+(p.i+1)+'"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+w+'" cy="'+hh+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>'}
+ z.file("xl/drawings/drawing"+n+".xml",drawing+"</xdr:wsDr>");
+ z.file("xl/worksheets/_rels/sheet"+n+".xml.rels",'<Relationships xmlns="'+PKG+'"><Relationship Id="rIdStamp" Type="'+REL+'/drawing" Target="../drawings/drawing'+n+'.xml"/></Relationships>');
+ z.file("xl/drawings/_rels/drawing"+n+".xml.rels",'<Relationships xmlns="'+PKG+'">'+Array.from({length:tier(c)},(_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+REL+'/image" Target="../media/stamp'+(i+1)+'.png"/>').join("")+'</Relationships>');
 }
 function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
 function selected(field="find"){
@@ -111,7 +165,7 @@ function selected(field="find"){
  return {cases,missing,invalid}
 }
 function fill(id,items,cols){const b=$(id);b.replaceChildren();for(const c of items){let tr=document.createElement("tr");for(const v of cols(c)){let td=document.createElement("td");td.textContent=v;tr.append(td)}b.append(tr)}if(!items.length){let tr=document.createElement("tr"),td=document.createElement("td");td.textContent="無";td.colSpan=3;tr.append(td);b.append(tr)}}
-function toggle(){let ok=!!state&&!state.errors.length&&!busy;let s=selected();$("all").disabled=!ok;$("one").disabled=!ok||!s.cases.length||!!s.missing.length||!!s.invalid.length;
+function toggle(){let ok=!!state&&!state.errors.length&&!busy&&!stampLoading;let s=selected();let missing=state?requiredStamps(state.cases):[];$("all").disabled=!ok||!!missing.length;$("grouped").disabled=!ok||!!missing.length;for(let i=1;i<=2;i++)$("stamp"+i).disabled=busy;$("clearstamps").disabled=busy||!!stampLoading;$("one").disabled=!ok||!s.cases.length||!!s.missing.length||!!s.invalid.length;
  let text=s.cases.length?"已選擇 "+s.cases.length+" 位："+s.cases.map(c=>c.no+" "+c.name).join("、"):"請輸入個案序號。";
  if(s.missing.length)text+="｜找不到序號："+s.missing.join("、");
  if(s.invalid.length)text+="｜無效序號："+s.invalid.join("、");
@@ -125,17 +179,17 @@ function render(){if(!state){$("results").hidden=true;toggle();return}
  $("listnote").textContent=state.errors.length?"注意：以下名單僅涵蓋已核對個案；仍有異常，暫停全部下載。":"已完成全部個案核對，名單為本次匯入檔案的結果。";
  toggle()
 }
-async function exporting(cases,individual=false){
- if(busy||!state||state.errors.length||!cases.length)return;
+async function exporting(cases,individual=false,grouped=false){
+ if(busy||stampLoading||!state||state.errors.length||!cases.length||!individual&&requiredStamps(cases).length)return;
  const s=state,t=token;busy=true;$("file").disabled=true;toggle();
  $("status").textContent="正在產生 "+cases.length+" 張收據…";
  try{
   let blob,name;
-  if(individual&&cases.length>1){
+  if(grouped&&!individual){let z=new JSZip();for(let i=0;i<3;i++){let group=sortTiers(cases).filter(c=>tier(c)===i);if(group.length)z.file((i+1)+"_"+tiers[i]+".xlsx",await zipBook(s,group,true))}blob=await z.generateAsync({type:"blob",compression:"DEFLATE"});name=s.year+"-"+s.month+" 三類收據（含章）.zip"}else if(individual&&cases.length>1){
    let z=new JSZip();for(let c of cases){let n=c.no+" "+c.name.replace(/[\\/:*?"<>|]/g,"_")+".xlsx";z.file(n,await zipBook(s,[c]))}
    blob=await z.generateAsync({type:"blob",compression:"DEFLATE"});name=s.year+"-"+s.month+" 指定個案收據.zip"
   }else{
-   blob=await zipBook(s,cases);name=individual?cases[0].no+" "+cases[0].name+".xlsx":s.year+"-"+s.month+" 全部收據（含0元）.xlsx"
+   blob=await zipBook(s,individual?cases:sortTiers(cases),!individual);name=individual?cases[0].no+" "+cases[0].name+".xlsx":s.year+"-"+s.month+" 全部收據（含0元）.xlsx"
   }
   if(t!==token)return;download(blob,name);$("status").textContent="已產生 "+cases.length+" 張收據；請於 Excel 列印預覽確認。"
  }catch(e){if(t===token)$("status").textContent="匯出失敗："+e.message}
@@ -144,7 +198,7 @@ async function exporting(cases,individual=false){
 $("file").onchange=async()=>{let t=++token;state=null;busy=true;$("find").value="";$("exclude").value="";$("printroot").replaceChildren();for(let k of ["count","zero","self","sum"])$(k).textContent="—";$("errors").textContent="";render();$("status").textContent="讀取並核對原始明細…";try{let f=$("file").files[0];if(!f)throw Error("未選擇檔案");let s=await load(f);if(t!==token)return;state=s;$("count").textContent=s.count;$("zero").textContent=s.cases.filter(c=>c.total===0).length;$("self").textContent=s.cases.filter(c=>c.items.some(i=>i.extra>0)).length;$("sum").textContent="NT$ "+s.cases.reduce((a,c)=>a+c.total,0).toLocaleString("zh-TW");$("errors").textContent=s.errors.join("\n");$("status").textContent=s.errors.length?"有未核對資料，已停止匯出，請檢查原始檔。":"已完成 "+s.count+" 位個案分析，請查看下方名單及下載收據。"}catch(e){if(t===token)$("status").textContent=e.message}finally{if(t===token){busy=false;render()}}};
 $("find").oninput=toggle;$("exclude").oninput=toggle;
 function printSelection(){
- let ex=selected("exclude"),ids=new Set(ex.cases.map(c=>c.no)),cases=state?state.cases.filter(c=>!ids.has(c.no)):[];
+ let ex=selected("exclude"),ids=new Set(ex.cases.map(c=>c.no)),cases=state?sortTiers(state.cases.filter(c=>!ids.has(c.no))):[];
  return {cases,excluded:ex.cases,missing:ex.missing,invalid:ex.invalid}
 }
 function updatePrint(ok){
@@ -152,7 +206,7 @@ function updatePrint(ok){
  $("exclusion").textContent=(p.excluded.length?"已排除 "+p.excluded.length+" 位："+p.excluded.map(c=>c.no+" "+c.name).join("、"):"未排除任何個案。")+(p.missing.length?"｜找不到序號："+p.missing.join("、"):"")+(p.invalid.length?"｜無效序號："+p.invalid.join("、"):"");
  $("exclusion").className=bad?"bad":"muted";
  $("printcount").textContent="預計列印 "+(state?p.cases.length:"—")+" 張 A4";
- $("printall").disabled=!ok||!!bad||!p.cases.length;
+ let counts=[0,0,0];p.cases.forEach(c=>counts[tier(c)]++);for(let i=0;i<3;i++)$("tier"+i).textContent=state?counts[i]:"—";let missing=requiredStamps(p.cases),allMissing=state?requiredStamps(state.cases):[];let stampNames=["銀錢收據章","應稅憑證章"];$("stampcheck").textContent=missing.length?"本次列印缺少："+missing.map(i=>stampNames[i]).join("、")+"，請先設定。":allMissing.length?"本次列印可用；全部下載仍缺少："+allMissing.map(i=>stampNames[i]).join("、"):"本次列印所需印章已齊全。";$("stampcheck").className=missing.length?"bad":"muted";$("printall").disabled=!ok||!!bad||!p.cases.length||!!missing.length;
  $("printall").textContent=p.excluded.length?"一鍵列印其餘 "+p.cases.length+" 張收據":"一鍵列印全部收據"
 }
 function printStyles(s){
@@ -208,21 +262,22 @@ function receiptPage(s,c,style){
  }
  const groups=new Map();for(let {x1,y1,x2,y2,e} of segments.values()){let key=JSON.stringify(e),a=groups.get(key)||[];if(e.double){let dx=x1===x2?2/3:0,dy=y1===y2?2/3:0;for(let sign of [-1,1])a.push("M"+(x1+sign*dx)+" "+(y1+sign*dy)+"L"+(x2+sign*dx)+" "+(y2+sign*dy))}else a.push("M"+x1+" "+y1+"L"+x2+" "+y2);groups.set(key,a)}
  for(let [key,parts] of groups){let e=JSON.parse(key),p=document.createElementNS(SVG,"path");p.setAttribute("d",parts.join(" "));p.setAttribute("fill","none");p.setAttribute("stroke",e.color);p.setAttribute("stroke-width",e.double?2/3:e.width);p.setAttribute("stroke-linecap","butt");if(e.dash)p.setAttribute("stroke-dasharray",e.dash);svg.append(p)}canvas.append(svg);
+ for(let p of stampPositions(c,xs,ys)){let im=document.createElement("img");im.src=stamps[p.i].url;im.alt="";im.style.cssText="position:absolute;left:"+p.x*mm+"mm;top:"+p.y*mm+"mm;width:"+p.w*mm+"mm;height:"+p.h*mm+"mm;object-fit:contain;pointer-events:none";canvas.append(im)}
  return page
 }
 function clearPrint(){$("printroot").replaceChildren()}
 window.addEventListener("afterprint",()=>{clearPrint();busy=false;$("file").disabled=false;toggle()});
 $("printall").onclick=async()=>{
- let p=printSelection();if(busy||!state||state.errors.length||p.missing.length||p.invalid.length||!p.cases.length)return;
+ let p=printSelection();if(busy||stampLoading||!state||state.errors.length||p.missing.length||p.invalid.length||!p.cases.length||requiredStamps(p.cases).length)return;
  busy=true;$("file").disabled=true;toggle();
  try{
   clearPrint();let style=printStyles(state),root=$("printroot"),frag=document.createDocumentFragment();
   for(let i=0;i<p.cases.length;i++){frag.append(receiptPage(state,p.cases[i],style));if(i%15===14){$("status").textContent="已準備 "+(i+1)+" / "+p.cases.length+" 張收據";await new Promise(resolve=>setTimeout(resolve,0))}}
   root.append(frag);$("status").textContent="已準備 "+p.cases.length+" 張收據。請核對列印預覽頁數與頁首、頁尾設定。";
-  if(document.fonts?.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));window.print();
+  await Promise.all(Array.from(root.querySelectorAll("img"),im=>im.decode()));if(document.fonts?.ready)await document.fonts.ready;await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));window.print();
  }catch(e){clearPrint();$("status").textContent="列印準備失敗："+e.message}
  finally{busy=false;$("file").disabled=false;toggle()}
 };
 $("one").onclick=()=>{let s=selected();if(!s.missing.length&&!s.invalid.length)exporting(s.cases,true)};
-$("all").onclick=()=>{if(state)exporting(state.cases)};
+$("all").onclick=()=>{if(state)exporting(state.cases)};$("grouped").onclick=()=>{if(state)exporting(state.cases,false,true)};
 </script></body></html>
