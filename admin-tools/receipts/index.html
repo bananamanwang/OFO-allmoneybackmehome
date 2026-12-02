@@ -25,7 +25,7 @@ async function load(file){
  for(let i=2;i<=466;i++){let code=norm(prices.get("A"+i));if(code&&!pmap.has(code))pmap.set(code,{own:prices.get("K"+i),base:prices.get("M"+i),price:prices.get("N"+i)})}
  for(let i=4;i<=7;i++){let k=norm(rate.get("C"+i));if(k)rmap.set(k,number(rate.get("D"+i),"補助比例"))}
  for(const [a,v] of service){if(!/^B\d+$/.test(a)||!norm(v))continue;let i=+a.slice(1);if(Number(service.get("C"+i))!==1)continue;let key=norm(service.get("B"+(i+2)));if(!key)continue;if(starts.has(key))throw Error("服務項目出現重複個案編號，請核對原檔");starts.set(key,i)}
- for(let i=4;i<804;i++){let key=norm(fees.get("E"+i));if(key&&fees.get("M"+i)!==undefined){if(checks.has(key))throw Error("費用清單個案編號重複");checks.set(key,fees.get("M"+i))}}
+ for(let i=4;i<4+count;i++){let key=norm(fees.get("E"+i));if(key&&fees.get("M"+i)!==undefined){if(checks.has(key))throw Error("費用清單個案編號重複");checks.set(key,fees.get("M"+i))}}
  let seen=new Set();
  for(let i=4;i<4+count;i++){
   let no=number(list.get("B"+i),"序號"),name=norm(list.get("C"+i)),key=norm(list.get("E"+i)),start=starts.get(key);
