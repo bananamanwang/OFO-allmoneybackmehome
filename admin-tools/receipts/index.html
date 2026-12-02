@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>老五老｜收據製作與列印</title><script src="../../excel-checker/assets/jszip.min.js?v=3.10.1"></script><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#203b35;font:16px system-ui,"Microsoft JhengHei",sans-serif}header{background:#174b3d;color:#fff;padding:24px max(18px,calc((100vw - 1140px)/2))}header h1{margin:6px 0;font-size:28px}nav{background:white;padding:12px max(18px,calc((100vw - 1140px)/2));display:flex;gap:16px;flex-wrap:wrap}nav a{color:#174b3d;font-weight:700;text-decoration:none}main{max-width:1140px;margin:24px auto;padding:0 16px}section{background:#fff;border:1px solid #dce6e0;border-radius:15px;padding:24px;margin-bottom:16px}h2{margin:0 0 16px;font-size:21px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{background:#edf5ef;padding:15px;border-radius:9px}.stat b{display:block;font-size:26px}input,select,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #bdcfc6;max-width:100%}input[type=file]{width:100%}button{background:#20694e;color:white;cursor:pointer;border:0;font-weight:700}button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#e5eee9;color:#265a46}.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.scroll{overflow:auto;max-height:420px}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:10px;border-bottom:1px solid #dce6e0;white-space:nowrap}th{position:sticky;top:0;background:#edf5ef}.bad{color:#a0202a;white-space:pre-wrap}.good{color:#20694e}.muted{color:#586d65;font-size:14px;line-height:1.7}footer{text-align:center;padding:22px;color:#586d65;font-size:13px}</style></head><body><header><small>OFO · HOME CARE</small><h1>收據製作與列印</h1>居服及喘息收據・包含0元・單張編輯</header><nav><a href="../">平台首頁</a><a href="../../excel-checker/">算薪</a><a href="https://ofo-newcase-assistant.bananamanwang.chatgpt.site/">新案</a><a href="../#billing">銀行代收</a><a href="./" aria-current="page">收據</a></nav><main>
+<section><h2>01 匯入每月服務明細</h2><input type="file" id="file" accept=".xlsm,.xlsx"><p class="muted">直接上傳完整服務明細檔。使用「收據(居服及喘息)」原始版型、個案清單、服務項目、補助項目、長照服務項目設定與個案費用清單，全部資料在瀏覽器本機處理。不上傳個案資料，也不執行原檔巨集。</p><p id="status" role="status">尚未匯入</p></section>
+<section><h2>02 核對結果</h2><div class="grid"><div class="stat">全部個案<b id="count">—</b></div><div class="stat">0元收據<b id="zero">—</b></div><div class="stat">自費個案<b id="self">—</b></div><div class="stat">收據總金額<b id="sum">—</b></div></div><p id="errors" class="bad" role="alert"></p><div class="actions"><button id="all" disabled>下載全部收據 Excel（含0元）</button><button id="onlyzero" class="secondary" disabled>下載0元收據 Excel</button><button id="onlyself" class="secondary" disabled>下載自費清單 CSV</button></div><p class="muted">批次檔一人一個工作表，各工作表均設定 A4 直式、一頁、雙聯。用 Excel 開啟後 Ctrl+P → 列印整個活頁簿；確認預覽頁數等於收據數量後列印。此功能不使用原巨集的金額篩選。</p></section>
+<section><h2>03 單一個案收據</h2><div class="actions"><input type="search" id="find" placeholder="輸入個案序號或姓名，例如 178"><button id="one" disabled>下載該個案 Excel</button></div><p id="selection" class="muted">請先匯入檔案。</p><p class="muted">單張檔案為獨立 .xlsx，不含其他個案資料、巨集或原檔查找公式。原始收據的存根聯、客戶聯及列印區格式保留；金額與文字可直接修改。修改時請同步確認兩聯金額與大寫總額。</p><div class="actions"><button class="secondary" id="showself" disabled>只顯示自費</button><button class="secondary" id="showzero" disabled>只顯示0元</button><button class="secondary" id="showall" disabled>顯示全部</button></div><div class="scroll"><table><thead><tr><th>序號</th><th>個案姓名</th><th>部分負擔</th><th>自費金額</th><th>總金額</th><th>自費項目</th><th>下載</th></tr></thead><tbody id="list"></tbody></table></div></section></main><footer>網站製作人：王瑄葆｜最新修訂日期：115.12.02｜收據 V1.0（試用）</footer>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), NS="http://schemas.openxmlformats.org/spreadsheetml/2006/main", REL="http://schemas.openxmlformats.org/officeDocument/2006/relationships", PKG="http://schemas.openxmlformats.org/package/2006/relationships", norm=v=>String(v??"").trim(), esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"}[c])), parser=new DOMParser(),ser=new XMLSerializer();
+const nodes=(d,n)=>Array.from(d.getElementsByTagNameNS(NS,n)), child=(d,n)=>Array.from(d.children).find(x=>x.localName===n), xml=s=>{let d=parser.parseFromString(s,"application/xml");if(d.getElementsByTagName("parsererror").length)throw Error("Excel XML 解析失敗");return d}, colnum=a=>Array.from(a).reduce((n,c)=>n*26+c.charCodeAt(0)-64,0), colname=i=>{let s="";for(;i;i=Math.floor((i-1)/26))s=String.fromCharCode(65+(i-1)%26)+s;return s}, addr=a=>{let m=/^([A-Z]+)(\d+)$/.exec(a);return m?[colnum(m[1]),+m[2]]:[0,0]};
+let state=null, token=0,busy=false,filter="all";
+function values(d,ss){let m=new Map();for(const c of nodes(d,"c")){let v=child(c,"v"),t=c.getAttribute("t"),a=c.getAttribute("r");if(t==="e"){m.set(a,{error:v?.textContent||"公式錯誤"});continue}if(t==="inlineStr"){m.set(a,nodes(c,"t").map(t=>t.textContent).join(""));continue}if(!v||v.textContent==="")continue;let x=v.textContent;m.set(a,t==="s"?ss[+x]:t==="str"?x:t==="b"?x==="1":Number(x))}return m}
+function number(v,label){if(v===null||v===undefined||v==="")return 0;let n=Number(v);if(!Number.isFinite(n)||n<0)throw Error(label+"：數值異常");return n}
+const trunc=x=>Math.floor(x+1e-8);
+async function load(file){
+ if(!window.JSZip)throw Error("Excel 解壓縮元件未載入");
+ const zip=await JSZip.loadAsync(await file.arrayBuffer()), read=async p=>{let f=zip.file(p);if(!f)throw Error("缺少 "+p);return f.async("string")};
+ const w=xml(await read("xl/workbook.xml")), rel=xml(await read("xl/_rels/workbook.xml.rels")), paths=new Map(Array.from(rel.getElementsByTagNameNS(PKG,"Relationship")).map(x=>[x.getAttribute("Id"),x.getAttribute("Target")]));
+ const names=new Map(nodes(w,"sheet").map(s=>{let t=paths.get(s.getAttributeNS(REL,"id"));return [s.getAttribute("name"),t?.startsWith("/")?t.slice(1):"xl/"+t]}));
+ let ss=zip.file("xl/sharedStrings.xml")?nodes(xml(await read("xl/sharedStrings.xml")),"si").map(x=>nodes(x,"t").map(t=>t.textContent).join("")):[];
+ const sheet=async n=>{if(!names.has(n))throw Error("找不到必要工作表："+n);return xml(await read(names.get(n)))};
+ const template=await sheet("收據(居服及喘息)"), temp=values(template,ss), list=values(await sheet("個案清單"),ss), service=values(await sheet("服務項目"),ss), prices=values(await sheet("長照服務項目設定"),ss), rate=values(await sheet("補助項目"),ss), fees=values(await sheet("個案費用清單"),ss);
+ let count=number(temp.get("D2"),"個案總數"),year=number(service.get("C4"),"服務年份"),month=number(service.get("E4"),"服務月份"),issue=norm(service.get("C5")),company=norm(service.get("C3"));
+ if(!Number.isInteger(count)||count<1||count>800||year<1912||month<1||month>12||!/^\d{4}-\d{2}-\d{2}$/.test(issue)||!company)throw Error("原始個案總數、服務月份或收據日期異常");
+ let pmap=new Map(),rmap=new Map(),starts=new Map(),checks=new Map(),cases=[],errors=[];
+ for(let i=2;i<=466;i++){let code=norm(prices.get("A"+i));if(code&&!pmap.has(code))pmap.set(code,{own:prices.get("K"+i),base:prices.get("M"+i),price:prices.get("N"+i)})}
+ for(let i=4;i<=7;i++){let k=norm(rate.get("C"+i));if(k)rmap.set(k,number(rate.get("D"+i),"補助比例"))}
+ for(const [a,v] of service){if(!/^B\d+$/.test(a)||!norm(v))continue;let i=+a.slice(1);if(Number(service.get("C"+i))!==1)continue;let key=norm(service.get("B"+(i+2)));if(!key)continue;if(starts.has(key))throw Error("服務項目出現重複個案編號，請核對原檔");starts.set(key,i)}
+ for(let i=4;i<804;i++){let key=norm(fees.get("E"+i));if(key&&fees.get("M"+i)!==undefined){if(checks.has(key))throw Error("費用清單個案編號重複");checks.set(key,fees.get("M"+i))}}
+ let seen=new Set();
+ for(let i=4;i<4+count;i++){
+  let no=number(list.get("B"+i),"序號"),name=norm(list.get("C"+i)),key=norm(list.get("E"+i)),start=starts.get(key);
+  if(!Number.isInteger(no)||no<1||seen.has(no)||!name||!start||norm(service.get("B"+start))!==name){errors.push("個案清單第 "+i+" 列：序號、姓名或服務編號無法核對");continue}
+  seen.add(no);let cat=norm(service.get("B"+(start+3))),items=[],copay=0,self=0;
+  try{
+   if(!rmap.has(cat))throw Error("身份別無對應補助比例："+cat);
+   let ratio=rmap.get(cat);
+   for(let k=0;k<15;k++){
+    let j=start+k;if(Number(service.get("C"+j))!==k+1)continue;
+    let code=norm(service.get("D"+j));if(!code||code.startsWith("A")||code.includes("ZS"))continue;
+    let actual=number(service.get("G"+j),code+" 服務次數");if(!actual)continue;
+    let approved=number(service.get("F"+j),code+" 核定次數"),p=pmap.get(code);if(!p)throw Error(code+" 缺少價格");
+    let price=number(p.price,code+" 單價"),own=number(p.own,code+" 自負額度"),base=number(p.base,code+" 基數");
+    if(!base||trunc(1/base)<1||own>1||ratio>1)throw Error(code+" 基數或比例不合規格");
+    let extra=Math.max(0,actual-approved),sub=actual-extra,ownFee=trunc(price*own),part=trunc(Math.min(approved,actual)/trunc(1/base))*Math.max(0,trunc((price-ownFee)*ratio)+ownFee),extraFee=extra*price;
+    let dates=[];for(let d=1;d<=new Date(year,month,0).getDate();d++){let n=number(service.get(colname(7+d)+j),code+" 日期次數");if(n>0)dates.push(d)}
+    items.push({code,name:norm(service.get("E"+j)),approved,actual,sub,price,own,base,ratio,part,extra,extraFee,total:part+extraFee,dates:dates.length?dates.join(",")+",":""});copay+=part;self+=extraFee
+   }
+   if(items.length>10)throw Error("超過原收據10個服務項目，需人工拆分");
+   let total=copay+self,reference=checks.get(key);
+   if(reference===undefined||number(reference,"原始費用清單")!==total)throw Error("重算總額 "+total+" 與個案費用清單 "+String(reference??"缺漏")+" 不一致");
+   let rawId=norm(service.get("B"+(start+11)));if(!rawId)throw Error("缺少身份證號");
+   cases.push({no,name,cat,cms:norm(service.get("B"+(start+4))),masked:rawId.slice(0,6)+"****",items,copay,self,total})
+  }catch(e){errors.push(no+" "+name+"："+e.message)}
+ }
+ let printedDay=number(temp.get("AA12"),"原收據列印日");let printedYear=+issue.slice(0,4)-1911,printedMonth=+issue.slice(5,7);
+ if(printedDay<1||printedDay>new Date(+issue.slice(0,4),printedMonth,0).getDate())throw Error("原收據列印日不合法");
+ if(cases.length!==count)errors.push("原始個案 "+count+" 位，成功核對 "+cases.length+" 位；須全部核對後才能匯出");
+ return {cases,errors,count,year,month,issue,company,printedDay,printedYear,printedMonth,template,temp,styles:await read("xl/styles.xml"),theme:zip.file("xl/theme/theme1.xml")?await read("xl/theme/theme1.xml"):null}
+}
+function uppercase(total){let chars="零壹貳參肆伍陸柒捌玖";if(!Number.isInteger(total)||total<0||total>999999)throw Error("大寫金額超出原格式");let d=String(total).padStart(6,"0").split("").map(x=>chars[+x]);return "新台幣  "+d[0]+"拾"+d[1]+"萬"+d[2]+"仟"+d[3]+"佰"+d[4]+"拾"+d[5]+" 元"}
+function receipt(s,c){
+ let d=s.template.cloneNode(true),root=d.documentElement,keep=new Set(["sheetFormatPr","cols","sheetData","mergeCells","printOptions","pageMargins","pageSetup"]);
+ for(let e of Array.from(root.children))if(!keep.has(e.localName))e.remove();
+ const add=n=>d.createElementNS(NS,n);let pr=add("sheetPr"),pg=add("pageSetUpPr");pg.setAttribute("fitToPage","1");pr.append(pg);root.insertBefore(pr,root.firstChild);
+ let dim=add("dimension");dim.setAttribute("ref","A10:AC68");root.insertBefore(dim,pr.nextSibling);
+ let data=child(root,"sheetData"), rows=new Map();
+ for(let r of nodes(data,"row")){let n=+r.getAttribute("r");if(n<10||n>68){r.remove();continue}r.setAttribute("spans","1:29");rows.set(n,r);for(let cell of nodes(r,"c")){let a=cell.getAttribute("r"),[x]=addr(a);if(x>29){cell.remove();continue}let f=child(cell,"f"),value=s.temp.get(a);
+   // Keep only fixed non-formula labels and row counters. No other case data can be copied.
+   let staticAllowed=/^(X12|Z12|AB12|X42|Z42|AB42|Y25|Y32|Y55|Y62|B37|B67)$/.test(a)||/^(B|C|E|F|G|I|K|L|M|O|Q|S|U|W|Y|AC)(14|44)$/.test(a)||/^(B|C|E)(26|56)$/.test(a)||/^A(1[6-9]|2[0-5]|4[6-9]|5[0-5])$/.test(a);
+   for(let ch of Array.from(cell.children))ch.remove();cell.removeAttribute("t");if(staticAllowed&&!f&&value!==undefined&&typeof value!=="object")write(cell,value);
+ }}
+ let cs=child(root,"cols");if(cs)for(let c of Array.from(cs.children)){if(+c.getAttribute("min")>29)c.remove();else if(+c.getAttribute("max")>29)c.setAttribute("max","29")}
+ let ms=child(root,"mergeCells");if(ms){for(let m of Array.from(ms.children)){let [a,b]=m.getAttribute("ref").split(":"),[x,y]=addr(a),[xx,yy]=addr(b||a);if(x<1||xx>29||y<10||yy>68)m.remove()}ms.setAttribute("count",String(ms.children.length))}
+ let setup=child(root,"pageSetup");if(!setup){setup=add("pageSetup");root.append(setup)}setup.removeAttributeNS(REL,"id");setup.removeAttribute("scale");setup.setAttribute("paperSize","9");setup.setAttribute("orientation","portrait");setup.setAttribute("fitToWidth","1");setup.setAttribute("fitToHeight","1");
+ function write(cell,v){for(let ch of Array.from(cell.children))ch.remove();cell.removeAttribute("t");if(v===undefined||v===null||v==="")return;if(typeof v==="number"){let a=add("v");a.textContent=String(v);cell.append(a)}else{cell.setAttribute("t","inlineStr");let i=add("is"),t=add("t");t.setAttributeNS("http://www.w3.org/XML/1998/namespace","xml:space","preserve");t.textContent=String(v);i.append(t);cell.append(i)}}
+ function set(a,v){let [x,n]=addr(a),r=rows.get(n);if(!r)throw Error("範本缺少列 "+n);let cell=Array.from(r.children).find(z=>z.getAttribute("r")===a);if(!cell){cell=add("c");cell.setAttribute("r",a);let before=Array.from(r.children).find(z=>addr(z.getAttribute("r"))[0]>x);r.insertBefore(cell,before||null)}write(cell,v)}
+ let receiptNo=String(+s.issue.slice(0,4)-1911)+s.issue.slice(5,7)+s.issue.slice(8,10)+String(c.no).padStart(3,"0");
+ for(let o of [0,30]){
+  let top=o?41:10;set("A"+top,s.company);
+  for(let [col,v] of Object.entries({B:"敬致  "+c.name,E:(s.year-1911)+"年"+s.month+"月份   收   據",W:s.printedYear,Y:s.printedMonth,AA:s.printedDay}))set(col+(12+o),v);
+  for(let [col,v] of Object.entries({B:"身分證號:"+c.masked,F:"CMS失能等級:第 "+c.cms+" 級",O:"身份別: "+c.cat,Y:receiptNo}))set(col+(13+o),v);
+  set("B"+(26+o),"代碼");set("C"+(26+o),"項目");set("E"+(26+o),"服務日期");
+  for(let i=0;i<10;i++){let item=c.items[i],r=16+i+o,dr=27+i+o;if(item){for(let [col,v] of Object.entries({B:item.code,C:item.name,E:item.approved,F:item.sub,G:item.price,I:item.sub*item.price,K:item.own,L:item.base,M:item.ratio,O:item.part,Q:item.extra,S:item.price,U:item.extraFee,W:item.total}))set(col+r,v);set("B"+dr,item.code);set("C"+dr,item.name);set("E"+dr,item.dates)}else{set("I"+r,0);set("Q"+r,0)}}
+  set("C"+(37+o),uppercase(c.total));set("O"+(37+o),c.total+" 元");
+ }
+ return ser.serializeToString(d)
+}
+function zipBook(s,cases){
+ let z=new JSZip(), names=cases.map(c=>String(c.no)+" "+c.name.replace(/[\\/?*\[\]:]/g,"_").slice(0,20)), n=cases.length;
+ const content='<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+ (s.theme?'<Override PartName="/xl/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>':'')+cases.map((c,i)=>'<Override PartName="/xl/worksheets/sheet'+(i+1)+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>').join("")+'</Types>';
+ z.file("[Content_Types].xml",content);z.file("_rels/.rels",'<Relationships xmlns="'+PKG+'"><Relationship Id="rId1" Type="'+REL+'/officeDocument" Target="xl/workbook.xml"/></Relationships>');
+ z.file("xl/workbook.xml",'<workbook xmlns="'+NS+'" xmlns:r="'+REL+'"><bookViews><workbookView activeTab="0"/></bookViews><sheets>'+names.map((v,i)=>'<sheet name="'+esc(v)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets><definedNames>'+names.map((v,i)=>'<definedName name="_xlnm.Print_Area" localSheetId="'+i+'">'+esc("'"+v.replaceAll("'","''")+"'!$A$10:$AC$68")+'</definedName>').join("")+'</definedNames></workbook>');
+ z.file("xl/_rels/workbook.xml.rels",'<Relationships xmlns="'+PKG+'">'+cases.map((c,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+REL+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'<Relationship Id="rId'+(n+1)+'" Type="'+REL+'/styles" Target="styles.xml"/>'+(s.theme?'<Relationship Id="rId'+(n+2)+'" Type="'+REL+'/theme" Target="theme/theme1.xml"/>':'')+'</Relationships>');
+ z.file("xl/styles.xml",s.styles);if(s.theme)z.file("xl/theme/theme1.xml",s.theme);
+ cases.forEach((c,i)=>z.file("xl/worksheets/sheet"+(i+1)+".xml",receipt(s,c)));
+ return z.generateAsync({type:"blob",mimeType:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",compression:"DEFLATE"})
+}
+function download(blob,name){let u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}
+function selected(){let q=norm($("find").value);if(!state||!q)return null;let m=state.cases.filter(c=>String(c.no)===q||c.name===q);return m.length===1?m[0]:null}
+function toggle(){let ok=!!state&&!state.errors.length&&!busy;for(let id of ["all","onlyzero","onlyself","showall","showself","showzero"])$(id).disabled=!ok;let c=selected();$("one").disabled=!ok||!c;$("selection").textContent=c?c.no+" "+c.name+"｜收據金額 "+c.total.toLocaleString("zh-TW")+" 元":"輸入完整序號或姓名，或使用下方清單的下載按鈕。"}
+function render(){let b=$("list");b.replaceChildren();if(!state)return;let q=norm($("find").value);for(let c of state.cases){if(filter==="self"&&!c.items.some(i=>i.extra>0)||filter==="zero"&&c.total!==0||q&&!String(c.no).includes(q)&&!c.name.includes(q))continue;let tr=document.createElement("tr");for(let v of [c.no,c.name,c.copay,c.self,c.total,c.items.filter(i=>i.extra>0).map(i=>i.code+" × "+i.extra).join("、")]){let td=document.createElement("td");td.textContent=v;tr.append(td)}let td=document.createElement("td"),bt=document.createElement("button");bt.textContent="單張";bt.disabled=!!state.errors.length||busy;bt.onclick=()=>exportBook([c],c.no+" "+c.name+".xlsx");td.append(bt);tr.append(td);b.append(tr)}toggle()}
+async function exportBook(cases,name){if(busy||!state||state.errors.length||!cases.length)return;busy=true;render();$("status").textContent="正在產生 "+cases.length+" 張收據…";try{let blob=await zipBook(state,cases);download(blob,name);$("status").textContent="已產生 "+cases.length+" 個 A4 收據工作表；請於 Excel 列印預覽確認。"}catch(e){$("status").textContent="匯出失敗："+e.message}finally{busy=false;render()}}
+$("file").onchange=async()=>{let t=++token;state=null;busy=true;filter="all";$("find").value="";for(let k of ["count","zero","self","sum"])$(k).textContent="—";$("list").replaceChildren();$("errors").textContent="";toggle();$("status").textContent="讀取並核對原始明細…";try{let f=$("file").files[0];if(!f)throw Error("未選擇檔案");let s=await load(f);if(t!==token)return;state=s;$("count").textContent=s.count;$("zero").textContent=s.cases.filter(c=>c.total===0).length;$("self").textContent=s.cases.filter(c=>c.items.some(i=>i.extra>0)).length;$("sum").textContent="NT$ "+s.cases.reduce((a,c)=>a+c.total,0).toLocaleString("zh-TW");$("errors").textContent=s.errors.join("\n");$("status").textContent=s.errors.length?"有未核對資料，已停止匯出，請檢查原始檔。":"已逐筆核對 "+s.count+" 位個案，含0元及自費個案。"}catch(e){if(t===token)$("status").textContent=e.message}finally{if(t===token){busy=false;render();toggle()}}};
+$("find").oninput=render;$("one").onclick=()=>{let c=selected();if(c)exportBook([c],c.no+" "+c.name+".xlsx")};
+$("all").onclick=()=>exportBook(state.cases,state.year+"-"+state.month+" 全部收據.xlsx");
+$("onlyzero").onclick=()=>exportBook(state.cases.filter(c=>c.total===0),state.year+"-"+state.month+" 0元收據.xlsx");
+$("onlyself").onclick=()=>{let rows=state.cases.filter(c=>c.items.some(i=>i.extra>0));let cell=v=>'"'+String(v).replaceAll('"','""')+'"';let csv="序號,個案姓名,自費金額,自費項目\r\n"+rows.map(c=>[c.no,c.name,c.self,c.items.filter(i=>i.extra>0).map(i=>i.code+" × "+i.extra).join("、")].map(cell).join(",")).join("\r\n");download(new Blob(["\uFEFF",csv],{type:"text/csv;charset=utf-8"}),state.year+"-"+state.month+" 自費個案.csv")};
+for(const [id,f] of [["showall","all"],["showzero","zero"],["showself","self"]])$(id).onclick=()=>{filter=f;$("find").value="";render()};
+</script></body></html>
