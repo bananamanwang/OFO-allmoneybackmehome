@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>財團法人老五老基金會-工時計算（時薪專用）</title>
-<link rel="stylesheet" href="../style.css?v=20261111-2">
-<link rel="stylesheet" href="style.css?v=20261201-1">
+<link rel="stylesheet" href="../style.css?v=20261202-brand2">
+<link rel="stylesheet" href="style.css?v=20261202-brand2">
 <script src="../assets/jszip.min.js?v=3.10.1" defer></script>
 <script src="../excel-parser.js?v=20261201-1" defer></script>
 <script src="app.js?v=20261201-1" defer></script>
@@ -37,13 +37,27 @@ footer{border-top:1px solid var(--ofo-line);color:var(--ofo-muted);background:#f
 @media(max-width:600px){.ofo-brand{padding:13px 16px;gap:8px}.ofo-brand-name strong{font-size:18px}.ofo-brand-tag{font-size:14px}.ofo-brand-link{font-size:12px}}
 }
 @media print{.ofo-brand{display:none!important}}
+</style><style id="ofo-salary-brand-refresh">
+@media screen{
+body .ofo-platform-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px max(16px,calc((100vw - 1120px)/2));background:#fff;color:#3c3030;border-bottom:1px solid #eadcd2}
+body .ofo-platform-nav strong{margin-right:10px;color:#91232c;font-size:14px}
+body header.hero{background:linear-gradient(115deg,#a52330 0%,#c9423d 72%,#d76f39 100%);border-bottom:5px solid #e8b74b;color:#fff}
+body header.hero .hero-meta,body header.hero .eyebrow,body header.hero p{color:#fff5e8}
+body header.hero .salary-nav a{border-color:#ffddd0;color:#fff}
+body header.hero .salary-nav a[aria-current]{background:#fff;color:#91232c}
+body .drop-zone{border-color:#d9a58d;background:#fff7ef}
+body .drop-zone strong{color:#91232c}
+body .drop-zone:hover,body .drop-zone.drag{background:#ffe9dc;border-color:#b72e38}
+body .adjusted-total{background:#fff1e6}
+}
+@media print{.ofo-platform-nav{display:none!important}}
 </style></head>
 <body><div class="ofo-brand"><div class="ofo-brand-name"><strong>財團法人老五老基金會</strong><span>OLD FIVE OLD FOUNDATION</span></div><div><div class="ofo-brand-tag">越老活越好，<b>OLDYES！</b></div><a class="ofo-brand-link" href="https://www.ofo.org.tw/" rel="noopener" target="_blank">基金會官方網站</a></div></div>
 <nav class="ofo-platform-nav" aria-label="行政平台導覽"><strong>老五老行政工具平台</strong><a href="../../admin-tools/">平台首頁</a><a href="../../excel-checker/" aria-current="page">算薪</a><a href="https://ofo-newcase-assistant.bananamanwang.chatgpt.site/">新案</a><a href="../../admin-tools/#billing">收費</a><a href="../../admin-tools/receipts/">收據</a></nav>
 <header class="hero"><div class="wrap">
 <div class="hero-meta"><span>最新修訂日期：2026.12.02</span><span>製作人：王瑄葆</span><span>正式版</span></div>
 <p class="eyebrow">全自動版 · 時薪專用</p>
-<nav class="salary-nav" aria-label="計薪方式"><a href="../">月薪專用</a><a href="./" aria-current="page">時薪專用</a></nav>
+<nav class="salary-nav" aria-label="計薪方式"><a href="../?v=20261202-brand2">月薪專用</a><a href="./?v=20261202-brand2" aria-current="page">時薪專用</a></nav>
 <h1>財團法人老五老基金會-工時計算（時薪專用）</h1>
 <p>匯入服務紀錄總表，自動加總工作與交通，逐日檢查是否超過 8 小時。</p>
 </div></header>
