@@ -9,9 +9,38 @@
   <script src="../holidays.js?v=20261006-1" defer></script>
   <script src="app.js?v=20261111-1" defer></script>
 <style>.salary-nav{display:flex;gap:10px;margin:14px 0}.salary-nav a{display:inline-block;padding:8px 18px;border:1px solid #9bd1f2;border-radius:8px;color:#fff;text-decoration:none;font-weight:800}.salary-nav a[aria-current]{background:#fff;color:#18334d}.salary-nav a:focus-visible{outline:3px solid #fff;outline-offset:3px}</style>
-</head>
-<body>
-<style>.ofo-platform-nav{display:flex;flex-wrap:wrap;gap:8px;padding:12px max(16px,calc((100vw - 1120px)/2));background:#174b3d;color:white;font:700 14px system-ui,sans-serif;align-items:center}.ofo-platform-nav a{color:white;text-decoration:none;padding:8px 12px;border-radius:7px}.ofo-platform-nav a[aria-current]{background:#e2f2e9;color:#174b3d}.ofo-platform-nav a:hover{background:#396c5b}.ofo-platform-nav strong{margin-right:10px}@media print{.ofo-platform-nav{display:none}}</style><nav class="ofo-platform-nav" aria-label="行政平台導覽"><strong>老五老行政工具平台</strong><a href="../admin-tools/">平台首頁</a><a href="../excel-checker/" aria-current="page">算薪</a><a href="../admin-tools/#newcase">新案</a><a href="../admin-tools/#billing">收費</a></nav>
+<style id="ofo-brand-theme">
+@media screen {
+:root{--ofo-red:#b72e38;--ofo-deep:#91232c;--ofo-orange:#df8136;--ofo-gold:#e8b74b;--ofo-bg:#fcf8f2;--ofo-ink:#3c3030;--ofo-muted:#72615c;--ofo-line:#eadcd2;--ofo-pale:#fff0e7;--navy:#71312f;--blue:#b72e38;--sky:#fff2e7;--line:#eadcd2;--ink:#3c3030;--muted:#72615c;--bg:#fcf8f2;--primary-color:#71312f;--accent-color:#b72e38;--bg-color:#fcf8f2}
+body{background:var(--ofo-bg);color:var(--ofo-ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei","Heiti TC",Arial,sans-serif;line-height:1.65}
+.ofo-brand{background:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:16px max(20px,calc((100vw - 1150px)/2));border-bottom:3px solid var(--ofo-red);color:var(--ofo-ink)}
+.ofo-brand-name{display:flex;flex-direction:column;line-height:1.4;gap:3px}.ofo-brand-name strong{font-size:21px;font-weight:800;letter-spacing:.055em;color:var(--ofo-deep)}.ofo-brand-name span{font-size:10px;letter-spacing:.13em;color:var(--ofo-muted);font-weight:700}.ofo-brand-tag{font-size:16px;font-weight:800;letter-spacing:.05em;color:var(--ofo-deep)}.ofo-brand-tag b{color:var(--ofo-orange);font-weight:900}.ofo-brand-link{color:var(--ofo-muted);font-size:13px;text-decoration:none}.ofo-brand-link:hover{text-decoration:underline}
+header:not(.hero),.hero{background:linear-gradient(115deg,#a52330 0%,#c9423d 72%,#d76f39 100%);color:white;border-bottom:5px solid var(--ofo-gold)}header h1,.hero h1{letter-spacing:.025em;color:#fff}.hero-meta,header small,.hero p,header p,.hero .eyebrow{color:#fff5e8}
+nav:not(.salary-nav),.ofo-platform-nav{background:#fff;color:var(--ofo-ink);border-bottom:1px solid var(--ofo-line);gap:8px}
+nav:not(.salary-nav) a,.ofo-platform-nav a{color:var(--ofo-ink);padding:9px 15px;border-radius:6px;text-decoration:none;font-weight:750}
+nav:not(.salary-nav) a.active,nav:not(.salary-nav) a[aria-current],.ofo-platform-nav a[aria-current]{background:var(--ofo-pale);color:var(--ofo-deep);box-shadow:inset 0 -3px var(--ofo-red)}
+nav:not(.salary-nav) a:hover,.ofo-platform-nav a:hover{background:#fff2e8;color:var(--ofo-deep)}
+.salary-nav a{border-color:#ffddd0;color:white}.salary-nav a[aria-current]{background:#fff;color:var(--ofo-deep)}
+section,.panel,.tile,.container{border-color:var(--ofo-line);box-shadow:0 5px 20px rgba(100,55,40,.06)}
+.tile{border-top:4px solid var(--ofo-red);transition:transform .15s,border-color .15s}
+.tile:hover{border-color:var(--ofo-orange)}.tile .symbol,.tile:nth-child(1) .symbol,.tile:nth-child(3) .symbol,.tile:nth-child(4) .symbol{background:#fff1e6;color:var(--ofo-deep)}.tile strong{color:var(--ofo-deep)}
+main h2,.section-heading h2,.detail-heading{color:var(--ofo-deep)}.section-title{background:#fff0e7;border-left-color:var(--ofo-red)}.section-heading>span,.heading-with-number>span{background:var(--ofo-red)}
+p,small,.muted,.tile p,.hint,.privacy-note{color:var(--ofo-muted)}header p,.hero p,.hero .eyebrow{color:#fff5e8}
+.stat,.notice,.print-options,.calendar-group,.metric,.file-details,.result-details,details{background:#fff7ef;border-color:var(--ofo-line)}
+.stat b,.print-count{color:var(--ofo-deep)}th{background:#f8e9df;color:#70413c}td,th,.table-wrap{border-color:var(--ofo-line)}
+input,select{border-color:#d6c6bc}input:focus,select:focus{outline:3px solid #e8a7a32e;border-color:var(--ofo-red);background-color:#fffaf5}
+button:not(.secondary):not(.clear-btn),.button{background:var(--ofo-red);color:white}button:not(:disabled):not(.secondary):not(.clear-btn):hover,.button:hover{background:var(--ofo-deep)}button:disabled{cursor:not-allowed}
+.secondary{background:#f6e8de;color:var(--ofo-deep);border-color:var(--ofo-line)}.clear-btn{background:#826a60}.drop-zone{border-color:#d9a58d;background:#fff7ef}.drop-zone:hover,.drop-zone.drag{background:#ffe9dc;border-color:var(--ofo-red)}.drop-zone strong{color:var(--ofo-deep)}
+.summary-card.blue,.summary-card.total{background:#fff0e7;border-color:#d96d45;color:#9a392e}.summary-card.teal,.summary-card.transport{background:#fff8e1;border-color:#d7a13d;color:#845711}.summary-card.purple,.summary-card.overtime{background:#fce9e9;border-color:#b72e38;color:#8f252e}
+.summary-card.overtime-warning{background:#090909;border-color:#ff3b3b;color:#ff4d4d}.summary-card.overtime-warning small,.summary-card.overtime-warning span,.summary-card.overtime-warning strong{color:#ff4d4d}
+.good,.check-ok{color:#20694e}.bad,.check-bad{color:#a0202a}
+footer{border-top:1px solid var(--ofo-line);color:var(--ofo-muted);background:#fff;padding:24px}
+@media(max-width:600px){.ofo-brand{padding:13px 16px;gap:8px}.ofo-brand-name strong{font-size:18px}.ofo-brand-tag{font-size:14px}.ofo-brand-link{font-size:12px}}
+}
+@media print{.ofo-brand{display:none!important}}
+</style></head>
+<body><div class="ofo-brand"><div class="ofo-brand-name"><strong>財團法人老五老基金會</strong><span>OLD FIVE OLD FOUNDATION</span></div><div><div class="ofo-brand-tag">越老活越好，<b>OLDYES！</b></div><a class="ofo-brand-link" href="https://www.ofo.org.tw/" rel="noopener" target="_blank">基金會官方網站</a></div></div>
+<nav class="ofo-platform-nav" aria-label="行政平台導覽"><strong>老五老行政工具平台</strong><a href="../admin-tools/">平台首頁</a><a href="../excel-checker/" aria-current="page">算薪</a><a href="https://ofo-newcase-assistant.bananamanwang.chatgpt.site/">新案</a><a href="../admin-tools/#billing">收費</a><a href="../admin-tools/receipts/">收據</a></nav>
   <header class="hero">
     <div class="wrap">
       <div class="hero-meta"><span>最新修訂日期：2026.12.02</span><span>製作人：王瑄葆</span><span>正式版</span></div>
