@@ -1,0 +1,24 @@
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),assert=require('node:assert/strict');
+const root=path.resolve(__dirname,'../..');global.window=global;
+vm.runInThisContext(fs.readFileSync(root+'/public/assets/jszip.min.js','utf8'));
+for(const f of ['assets/field-map.js','contract-core.js','intake-core.js','intake-documents.js'])vm.runInThisContext(fs.readFileSync(root+'/public/'+f,'utf8'));
+(async()=>{
+ const keys=['health','mental','economic','social','family','plan'],s=IntakeCore.empty();
+ s.client.name='測試個案';s.signerChoice='client';
+ for(const key of keys)s.summaries[key]=key+'起始\n'+('完整內容與換行。'.repeat(400))+'\n'+key+'結尾<&>';
+ const reloaded=IntakeCore.normalize(JSON.parse(JSON.stringify(s)));
+ for(const key of keys)assert.equal(reloaded.summaries[key],s.summaries[key],key+' lost text on reload');
+ assert.deepEqual(IntakeCore.validate(reloaded),[]);
+ const imported=IntakeCore.empty();IntakeCore.importSummary(imported,s.summaries);
+ for(const key of keys)assert.equal(imported.summaries[key],s.summaries[key]);
+ const file=await IntakeDocuments.word('basic',reloaded,fs.readFileSync(root+'/public/templates/basic.docx'));
+ const zip=await JSZip.loadAsync(file.bytes),xml=await zip.file('word/document.xml').async('string');
+ for(const key of keys)assert(xml.includes(key+'結尾&lt;&amp;&gt;'),key+' missing from Word');
+ const draft=IntakeCore.empty(),tail='應保留的原文尾段';
+ draft._source.goal='個案有'+('疾病追蹤記錄'.repeat(30))+tail+'等疾病。個案意識清楚'+('認知狀況描述'.repeat(30))+tail+'。個案獨居'+('生活狀況描述'.repeat(30))+tail+'。家屬提供支持'+('互動狀況描述'.repeat(30))+tail+'。';
+ draft.services=Array.from({length:12},(_,i)=>({selected:true,code:'BA'+i,name:'服務項目'+i,frequency:'每週一次',units:'10'}));
+ const summaries=IntakeCore.draftSummaries(draft);
+ for(const key of ['health','mental','social','family'])assert(summaries[key].includes(tail),key+' draft was cut');
+ assert(summaries.plan.includes('服務項目11'));
+ console.log('Long summaries preserved through input data reload, summary import, validation, automatic drafts and Word output.');
+})().catch(e=>{console.error(e);process.exit(1)});

@@ -1,0 +1,4 @@
+Original Sites release 16; Git source 7f663d84bbae9d508d7f4600fa15657716d92e8e.
+Latest revision: 115.12.02.
+All processing and assets self-hosted on GitHub Pages.
+Only admin-tools/newcase/ changed.

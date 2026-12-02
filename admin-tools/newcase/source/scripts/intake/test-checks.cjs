@@ -1,0 +1,15 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const root=path.resolve(__dirname,'../..');global.window=global;
+for(const file of ['assets/field-map.js','contract-core.js','intake-core.js','intake-checks.js'])vm.runInThisContext(fs.readFileSync(path.join(root,'public',file),'utf8'));
+const s=IntakeCore.empty();
+let issues=IntakeChecks.issues(s);assert(issues.some(x=>x.path==='client.name'&&x.severity==='required'));assert(issues.some(x=>x.path==='signerChoice'&&x.severity==='required'));
+s.client.name='測試個案';s.signerChoice='client';issues=IntakeChecks.issues(s);assert(!issues.some(x=>x.severity==='required'));assert.equal(s.openDate,'');assert.equal(s.signDate,'');assert(issues.some(x=>x.path==='signDate'&&x.severity==='optional'));assert(issues.some(x=>x.path==='client.address'&&x.severity==='confirm'));
+s.signerChoice='contact1';assert(IntakeChecks.issues(s).some(x=>x.path==='contacts.0.name'&&x.severity==='required'));s.contacts[0].name='測試家屬';assert(!IntakeChecks.issues(s).some(x=>x.label==='簽約者姓名'));
+s.signDate='2026-12-01';s.startDate='2026-11-30';s.reviewDate='2026-12-02';issues=IntakeChecks.issues(s);assert(issues.some(x=>x.path==='startDate'&&x.severity==='confirm'));assert(issues.some(x=>x.path==='reviewDate'&&x.severity==='confirm'));
+s._source.goal='個案否認糖尿病病史，尚未固定回診。家屬偶爾探視。';s._source.plan='案母患有高血壓病史。';
+assert.equal(IntakeChecks.evidence(s,'health')[0].text,'個案否認糖尿病病史，尚未固定回診。');assert.equal(IntakeChecks.evidence(s,'social')[0].text,'家屬偶爾探視。');
+const drafts=IntakeCore.draftSummaries(s);assert(drafts.health.includes('否認糖尿病'));assert(!drafts.health.includes('服藥'));assert.equal(IntakeCore.medicalHistory(s),'');
+s.summaryMode='gpt-prepared';assert.equal(IntakeChecks.origin(s,'mental'),'匯入 GPT 摘要');s.summaryEdits.health=true;assert.equal(IntakeChecks.origin(s,'health'),'人工修改');assert.equal(IntakeChecks.origin(s,'mental'),'匯入 GPT 摘要');
+const imported=IntakeCore.normalize(s);assert.equal(IntakeChecks.origin(imported,'health'),'人工修改');assert.equal(imported.review.final,false);
+const empty=IntakeCore.draftSummaries(IntakeCore.empty());assert.equal(empty.health,'');assert.equal(empty.mental,'');assert(!Object.values(empty).join('').includes('定期回診服藥'));
+console.log('Missing-data severity, signer selection, date order, exact evidence, per-field edits and no invented medical facts passed.');
