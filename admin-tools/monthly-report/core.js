@@ -1,0 +1,120 @@
+(function(root){'use strict';
+const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+const catalog={'BA01':'基本身體清潔','BA02':'基本日常照顧','BA03':'測量生命徵象','BA04':'協助進食或管灌餵食','BA05-1':'餐食照顧','BA07':'協助沐浴與洗頭','BA08':'足部照護','BA10':'翻身拍背','BA11':'肢體關節活動','BA12':'協助上下樓梯','BA13':'陪同外出','BA14':'陪同就醫','BA15-1':'家務協助(自用)','BA15-2':'家務協助(共用)','BA16-1':'代購、代領、代送(自用)','BA16-2':'代購、代領、代送(共用)','BA17A':'人工氣道管內分泌物抽吸','BA17B':'口腔內分泌物抽吸','BA17C':'尿管及鼻胃管清潔與固定','BA17D1':'血糖機驗血糖','BA17D2':'甘油球通便','BA17E':'依指示置入藥盒','BA18':'安全看視','BA20':'陪伴服務','BA22':'巡視服務','BA23':'協助洗頭','BA24':'協助排泄','GA09':'居家喘息服務','SC09':'居家短照服務','ZA15-1':'(自費)家務協助'};
+const str=x=>String(x??'').trim(),code=x=>str(x).toUpperCase(),uid=()=>root.crypto?.randomUUID?.()||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2);
+const clone=x=>JSON.parse(JSON.stringify(x)),validMonth=x=>/^\d{4}-(0[1-9]|1[0-2])$/.test(x)&&+x.slice(0,4)>=1912;
+function service(x={}){return {id:uid(),code:'',description:'',frequency:'',quota:'',actual:'',note:'',planned:null,...x};}
+function client(x={}){return {id:uid(),name:'',caseNo:'',cms:'',welfare:'',services:[],...x};}
+function report(x={}){return {id:uid(),name:'',employeeId:'',clients:[],sources:[],reviewed:false,...x};}
+function parseMonth(text){let m=str(text).match(/(\d{2,4})年\s*(\d{1,2})月/);if(!m)return '';let y=+m[1];if(y<1912)y+=1911;const result=y+'-'+String(+m[2]).padStart(2,'0');return validMonth(result)?result:'';}
+function labelMonth(month){return validMonth(month)?(+month.slice(0,4)-1911)+'年'+Number(month.slice(5))+'月':'';}
+function schedule(cells,name){
+ const all=[...cells.values()].join('\n'),ym=all.match(/班表年月\s*[:：]\s*(\d{4})(\d{2})(?!\d)/);if(!ym)throw Error('班表缺少完整月份，請使用「月份預估班表」，不使用四週班表。');
+ const month=ym[1]+'-'+ym[2];if(!validMonth(month))throw Error('班表月份不正確。');
+ const worker=all.match(/員工姓名\s*[:：]\s*(.*?)\s+員工編號\s*[:：]/)?.[1]?.trim();if(!worker)throw Error('無法辨識服務員姓名。');
+ const employeeId=all.match(/員工編號\s*[:：]\s*([^\s]+)/)?.[1]||'',rows=new Map();
+ for(const [ref,value]of cells){const m=ref.match(/^([A-Z]+)(\d+)$/);if(m){const row=+m[2];if(!rows.has(row))rows.set(row,[]);rows.get(row).push({ref,col:m[1],value});}}
+ let dates=new Map();const visits=[],clients=[];
+ for(const [row,entries]of [...rows].sort((a,b)=>a[0]-b[0])){
+  const headers=entries.filter(x=>/^\s*\d{1,2}\/\d{1,2}\(星期[一二三四五六日]\)\s*$/.test(x.value));
+  if(headers.length){dates=new Map();for(const h of headers){const [m,d]=h.value.match(/\d+/g).map(Number),date=ym[1]+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0');if(date.slice(0,7)!==month||new Date(date+'T12:00:00Z').toISOString().slice(0,10)!==date)throw Error('日期超出班表月份：'+h.ref);dates.set(h.col,date);}}
+  for(const cell of entries){if(!/\d{1,2}:\d{2}[~～]\d{1,2}:\d{2}/.test(cell.value))continue;
+   const m=cell.value.match(/^\s*(.+?)\((\d+)\)\s*(\d{1,2}:\d{2})[~～](\d{1,2}:\d{2})[^\n]*\n([\s\S]+)$/);if(!m||!dates.has(cell.col))throw Error('無法辨識服務紀錄：'+cell.ref+'，請確認姓名、日期與服務代碼。');
+   const services=[...m[5].matchAll(/([A-Z]{2}\d+[A-Z\d]*(?:-\d+)?)\[(\d+(?:\.\d+)?)\]/gi)].map(x=>({code:code(x[1]),units:+x[2]}));
+   const remainder=m[5].replace(/([A-Z]{2}\d+[A-Z\d]*(?:-\d+)?)\[(\d+(?:\.\d+)?)\]/gi,'').trim();
+   if(!services.length||remainder)throw Error('服務組數格式無法完整辨識：'+cell.ref+'。未匯入，請核對原檔。');
+   const who=str(m[1]),date=dates.get(cell.col);visits.push({cell:cell.ref,date,name:who,minutes:+m[2],start:m[3],end:m[4],services});
+   let c=clients.find(x=>x.name===who);if(!c){c=client({name:who});clients.push(c);}
+   for(const item of services){let s=c.services.find(x=>x.code===item.code);if(!s){s=service({code:item.code,description:catalog[item.code]||'',planned:0});c.services.push(s);}s.planned+=item.units;}
+  }
+ }
+ if(!visits.length)throw Error('班表內沒有可辨識的服務紀錄。');
+ const header=all.match(/總工時\s*[:：]\s*([\d,]+)\s*分鐘/),minutes=visits.reduce((n,x)=>n+x.minutes,0);if(header&&+header[1].replaceAll(',','')!==minutes)throw Error('服務紀錄分鐘合計與表頭總工時不符，請確認班表完整性。');
+ return {type:'schedule',month,name:worker,employeeId,clients,fileName:name,visitCount:visits.length,minutes};
+}
+function monthly(cells,merges,fileName,sheetName){
+ const title=cells.get('A1')||'',month=parseMonth(title);if(!month||!str(cells.get('B3')).includes('補助對象')||!str(cells.get('E3')).includes('照顧編號'))return null;
+ const name=str(cells.get('H1'))||sheetName,clients=[];let current=null;const rowMax=Math.max(...[...cells.keys()].map(x=>+(x.match(/\d+$/)?.[0]||0)));
+ for(let row=5;row<=rowMax;row++){
+  const n=str(cells.get('B'+row)),serviceCode=code(cells.get('E'+row));
+  if(n){current=client({name:n,caseNo:str(cells.get('A'+row)),cms:str(cells.get('C'+row)),welfare:str(cells.get('D'+row))});clients.push(current);}
+  if(!serviceCode)continue;
+  if(!current||(!n&&!merges.some(x=>{const m=x.match(/^B(\d+):B(\d+)$/);return m&&row>+m[1]&&row<=+m[2];})))throw Error(sheetName+'!B'+row+' 缺少個案姓名。');
+  if(current.services.some(x=>x.code===serviceCode))throw Error(current.name+' 重複列出 '+serviceCode+'，請先核對月報表。');
+  const mergedNote=merges.find(x=>{const m=x.match(/^J(\d+):J(\d+)$/);return m&&row>=+m[1]&&row<=+m[2];}),noteRow=mergedNote?mergedNote.match(/\d+/)[0]:row;
+  current.services.push(service({code:serviceCode,description:str(cells.get('F'+row)),frequency:str(cells.get('G'+row)),quota:str(cells.get('H'+row)),actual:str(cells.get('I'+row)),note:str(cells.get('J'+noteRow))}));
+ }
+ if(!clients.length)throw Error('月報表沒有個案資料。');return {type:'report',month,name,clients,fileName,sheetName};
+}
+async function read(file){
+ if(file.size>15*1024*1024)throw Error('單一檔案請小於15MB。');if(!/\.xlsx$/i.test(file.name))throw Error('請使用 .xlsx 檔案。');
+ const zip=await root.JSZip.loadAsync(await file.arrayBuffer());if(Object.keys(zip.files).length>10000)throw Error('Excel 封裝過大。');
+ async function xml(path){const entry=zip.file(path);if(!entry)throw Error('Excel 缺少 '+path);const text=await entry.async('string');if(text.length>12000000)throw Error('工作表過大。');const result=new DOMParser().parseFromString(text,'application/xml');if(result.getElementsByTagName('parsererror').length)throw Error('Excel XML 無法讀取。');return result;}
+ const wb=await xml('xl/workbook.xml'),rels=await xml('xl/_rels/workbook.xml.rels'),relMap=new Map([...rels.getElementsByTagNameNS('*','Relationship')].map(x=>[x.getAttribute('Id'),x.getAttribute('Target')]));
+ let strings=[];if(zip.file('xl/sharedStrings.xml'))strings=[...(await xml('xl/sharedStrings.xml')).getElementsByTagNameNS('*','si')].map(si=>[...si.getElementsByTagNameNS('*','t')].map(x=>x.textContent).join(''));
+ const results=[];
+ for(const sh of wb.getElementsByTagNameNS('*','sheet')){if(sh.getAttribute('state')==='veryHidden')continue;const id=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'),target=relMap.get(id);if(!target)continue;const part=target.startsWith('/')?target.slice(1):'xl/'+target.replace(/^\.\//,'');if(part.includes('..'))throw Error('不支援此工作表路徑。');
+  const doc=await xml(part),cells=new Map(),merges=[...doc.getElementsByTagNameNS('*','mergeCell')].map(x=>x.getAttribute('ref'));
+  for(const c of doc.getElementsByTagNameNS('*','c')){const t=c.getAttribute('t'),v=c.getElementsByTagNameNS('*','v')[0]?.textContent||'';let value=t==='s'?(strings[+v]||''):t==='inlineStr'?[...c.getElementsByTagNameNS('*','t')].map(x=>x.textContent).join(''):v;if(value!=='')cells.set(c.getAttribute('r'),value);}
+  if([...cells.values()].some(x=>/班表年月\s*[:：]/.test(x)))results.push(schedule(cells,file.name));else{const r=monthly(cells,merges,file.name,sh.getAttribute('name'));if(r)results.push(r);}
+ }
+ if(!results.length)throw Error('找不到支援的月份班表或月報表，原資料未變更。');return results;
+}
+function compare(target,incoming,month){
+ const changes=[],updates=[],found=new Set(),names=new Set();
+ for(const incomingClient of incoming.clients){
+  if(names.has(incomingClient.name))throw Error('匯入檔有同名個案「'+incomingClient.name+'」，請分別核對案號後再匯入。');names.add(incomingClient.name);
+  const matches=target.clients.filter(c=>incoming.type==='report'&&incomingClient.caseNo?c.caseNo===incomingClient.caseNo:c.name===incomingClient.name);
+  if(matches.length>1)throw Error('現有資料有同名個案「'+incomingClient.name+'」，班表沒有案號，無法安全自動配對。請先分別核對。');
+  const old=matches[0];if(!old){const added=clone(incomingClient);if(incoming.type==='report'&&incoming.month!==month)added.services.forEach(s=>s.actual='');changes.push({id:uid(),kind:'addClient',name:added.name,title:'新增個案',detail:added.services.map(x=>x.code).join('、'),data:added,choices:[['add','新增個案'],['skip','暫不新增']]});continue;}
+  found.add(old.id);const codes=new Set();
+  if(incoming.type==='report'){
+   const values={};for(const key of ['name','caseNo','cms','welfare'])if(str(old[key])!==str(incomingClient[key]))values[key]=incomingClient[key];
+   if(Object.keys(values).length)changes.push({id:uid(),kind:'metadata',clientId:old.id,name:old.name,title:'基本資料不同',detail:Object.keys(values).map(k=>({name:'姓名',caseNo:'案號',cms:'CMS',welfare:'身分別'}[k])+': '+(old[k]||'留白')+' → '+(values[k]||'留白')).join('；'),data:values,choices:[['replace','採用匯入資料'],['keep','保留原資料']]});
+  }
+  for(const inc of incomingClient.services){codes.add(inc.code);const oldService=old.services.find(x=>code(x.code)===inc.code);
+   if(!oldService){const added=clone(inc);if(incoming.type==='report'&&incoming.month!==month)added.actual='';changes.push({id:uid(),kind:'addService',clientId:old.id,name:old.name,title:'新增服務項目',detail:inc.code+' '+inc.description,data:added,choices:[['add','新增 '+inc.code],['skip','保留原項目']]});continue;}
+   if(incoming.type==='schedule'){
+    if(oldService.planned!==null&&oldService.planned!==inc.planned)changes.push({id:uid(),kind:'planned',clientId:old.id,serviceId:oldService.id,name:old.name,title:'排班預估量不同',detail:inc.code+'：'+oldService.planned+' → '+inc.planned+' 組（不變更核定次數）',data:inc.planned,choices:[['replace','更新排班預估'],['keep','保留原預估']]});
+    else updates.push({clientId:old.id,serviceId:oldService.id,planned:inc.planned});
+   }else{
+    const values={};for(const k of ['description','frequency','quota','note',...(incoming.month===month?['actual']:[])])if(str(oldService[k])!==str(inc[k]))values[k]=inc[k];
+    if(Object.keys(values).length)changes.push({id:uid(),kind:'serviceData',clientId:old.id,serviceId:oldService.id,name:old.name,title:'服務資料不同',detail:inc.code+'：'+Object.keys(values).map(k=>({description:'照顧組合',frequency:'頻率',quota:'核定次數',actual:'服務次數',note:'備註'}[k])+': '+(oldService[k]||'留白')+' → '+(values[k]||'留白')).join('；'),data:values,choices:[['replace','採用匯入資料'],['keep','保留原資料']]});
+   }
+  }
+  for(const s of old.services)if(!codes.has(code(s.code)))changes.push({id:uid(),kind:'removeService',clientId:old.id,serviceId:s.id,name:old.name,title:'匯入檔未列此服務',detail:s.code+' '+s.description,choices:[['keep','保留'],['remove','刪除本月項目']]});
+ }
+ for(const c of target.clients)if(!found.has(c.id))changes.push({id:uid(),kind:'removeClient',clientId:c.id,name:c.name,title:incoming.type==='schedule'?'本月未排班':'匯入月報未列此個案',detail:'刪除僅移出本月月報表，保留匯入前快照。',choices:[['keep','保留'],['remove','刪除本月']]});
+ return {changes,updates,incoming};
+}
+function apply(target,comparison,decisions){
+ const next=clone(target);for(const x of comparison.changes)if(!x.choices.some(c=>c[0]===decisions[x.id]))throw Error('尚有差異未決定。');
+ for(const x of comparison.updates){const s=next.clients.find(c=>c.id===x.clientId)?.services.find(s=>s.id===x.serviceId);if(s)s.planned=x.planned;}
+ for(const x of comparison.changes){const decision=decisions[x.id],c=next.clients.find(c=>c.id===x.clientId),s=c?.services.find(s=>s.id===x.serviceId);
+  if(x.kind==='addClient'&&decision==='add')next.clients.push(clone(x.data));
+  if(x.kind==='removeClient'&&decision==='remove')next.clients=next.clients.filter(c=>c.id!==x.clientId);
+  if(x.kind==='addService'&&decision==='add')c.services.push(clone(x.data));
+  if(x.kind==='removeService'&&decision==='remove')c.services=c.services.filter(s=>s.id!==x.serviceId);
+  if(x.kind==='metadata'&&decision==='replace')Object.assign(c,x.data);
+  if(x.kind==='serviceData'&&decision==='replace')Object.assign(s,x.data);
+  if(x.kind==='planned'&&decision==='replace')s.planned=x.data;
+ }
+ next.reviewed=false;next.sources.push({type:comparison.incoming.type,fileName:comparison.incoming.fileName,month:comparison.incoming.month,at:new Date().toISOString()});return next;
+}
+function issues(r,month){const out=[],add=(clientId,serviceId,key,message,required=false)=>out.push({clientId,serviceId,key,message,required});
+ if(!validMonth(month))add(null,null,'month','請選擇正確月份。',true);if(!str(r.name))add(null,null,'name','請填服務員姓名。',true);if(!r.clients.length)add(null,null,'clients','請新增個案。',true);
+ const ids=new Set();for(const c of r.clients){if(!str(c.name))add(c.id,null,'name','請填個案姓名。',true);if(c.caseNo&&ids.has(c.caseNo))add(c.id,null,'caseNo','案號重複，請核對。',true);ids.add(c.caseNo);
+  for(const [k,l]of [['caseNo','案號'],['cms','CMS等級'],['welfare','身分別']])if(!str(c[k]))add(c.id,null,k,l+'未填，請核對。');
+  if(c.cms&&!/^[1-8]$/.test(str(c.cms)))add(c.id,null,'cms','CMS請填1至8級。',true);
+  if(!c.services.length)add(c.id,null,'services','請新增服務項目，或移出本月個案。',true);const codes=new Set();
+  for(const s of c.services){if(!/^[A-Z]{2}\d{2}[A-Z\d]*(?:-\d+)?$/.test(code(s.code)))add(c.id,s.id,'code','請填正確服務代碼。',true);if(codes.has(code(s.code)))add(c.id,s.id,'code','同一個案服務代碼重複，請合併或核對。',true);codes.add(code(s.code));
+   for(const [k,l]of [['description','照顧組合'],['frequency','服務頻率'],['quota','核定次數']])if(!str(s[k]))add(c.id,s.id,k,l+'未填，請核對。');
+   for(const k of ['quota','actual'])if(str(s[k])!==''&&!(k==='quota'&&s[k]==='*')&&(!Number.isFinite(Number(s[k]))||Number(s[k])<0))add(c.id,s.id,k,'請填非負數'+(k==='quota'?'或原文標記 *。':'。'),true);
+  }
+ }return out;}
+function normalize(value){if(value?.schema!==1||!Array.isArray(value.periods)||!validMonth(value.month))throw Error('不是月報表助手的資料備份。');
+ const result={schema:1,month:value.month,periods:[],history:[]};for(const p of value.periods){if(!validMonth(p.month)||!Array.isArray(p.reports))throw Error('備份月份格式錯誤。');result.periods.push({month:p.month,reports:p.reports.map(r=>report({name:str(r.name),employeeId:str(r.employeeId),clients:(r.clients||[]).map(c=>client({name:str(c.name),caseNo:str(c.caseNo),cms:str(c.cms),welfare:str(c.welfare),services:(c.services||[]).map(s=>service({code:code(s.code),description:str(s.description),frequency:str(s.frequency),quota:str(s.quota),actual:str(s.actual),note:str(s.note),planned:Number.isFinite(s.planned)?s.planned:null}))})),sources:Array.isArray(r.sources)?r.sources.map(x=>({type:str(x.type),fileName:str(x.fileName),month:str(x.month),at:str(x.at)})):[]}))});}
+ result.history=Array.isArray(value.history)?clone(value.history):[];return result;
+}
+root.MonthlyCore={NS,catalog,str,code,uid,clone,validMonth,service,client,report,parseMonth,labelMonth,read,schedule,monthly,compare,apply,issues,normalize};
+})(typeof window==='undefined'?globalThis:window);

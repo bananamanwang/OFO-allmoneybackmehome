@@ -1,0 +1,18 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
+vm.runInThisContext(fs.readFileSync(__dirname+'/../admin-tools/monthly-report/core.js','utf8'));const C=MonthlyCore;
+const cells=new Map([['A3','班表年月: 202612 員工姓名: 示範服務員 員工編號: DEMO01'],['F3','總工時: 120分鐘'],['C5','12/1(星期二)'],['C8','個案甲(60) 09:00~10:00指(0)\nBA07[1] BA13[2]'],['D5','12/2(星期三)'],['D8','個案乙(60) 09:00~10:00(0)\nZA15-1[1]']]);
+const s=C.schedule(cells,'synthetic.xlsx');assert.equal(s.month,'2026-12');assert.equal(s.clients.length,2);assert.equal(s.visitCount,2);assert.equal(s.clients[0].services[1].planned,2);assert.equal(s.clients[1].services[0].code,'ZA15-1');assert.equal(s.clients[0].services[0].quota,'');
+assert.throws(()=>C.schedule(new Map([...cells,['C8','個案甲(60) 09:00~10:00(0)\nBA07[?]']]),'bad.xlsx'),/格式/);
+assert.throws(()=>C.schedule(new Map([...cells,['F3','總工時: 121分鐘']]),'bad.xlsx'),/合計/);
+const old=C.report({name:'示範服務員',clients:[C.client({name:'個案甲',caseNo:'DEMO1',cms:'6',welfare:'3',services:[C.service({code:'BA07',quota:'27',actual:'5',planned:4})]}),C.client({name:'個案丙',caseNo:'DEMO2',services:[C.service({code:'BA20'})]})]});
+const before=JSON.stringify(old),diff=C.compare(old,s,'2026-12');assert.equal(JSON.stringify(old),before);assert(diff.changes.some(x=>x.kind==='addService'));assert(diff.changes.some(x=>x.kind==='removeClient'));assert(diff.changes.some(x=>x.kind==='addClient'));assert.throws(()=>C.apply(old,diff,{}),/未決定/);
+const decisions=Object.fromEntries(diff.changes.map(x=>[x.id,x.kind==='removeClient'?'remove':x.kind==='planned'?'replace':'add']));const applied=C.apply(old,diff,decisions);
+assert.equal(applied.clients.length,2);assert.equal(applied.clients[0].services[0].quota,'27');assert.equal(applied.clients[0].services[0].actual,'5');assert.equal(applied.clients[0].services[0].planned,1);assert(!applied.clients.some(x=>x.name==='個案丙'));assert.equal(JSON.stringify(old),before);
+const same=C.compare(applied,s,'2026-12');assert.equal(same.changes.length,0);const repeat=C.apply(applied,same,{});assert.equal(repeat.clients[0].services[0].planned,1);
+const reportCells=new Map([['A1','115年11月 月報表'],['H1','示範服務員'],['B3','補助對象'],['E3','照顧編號'],['A5','DEMO01'],['B5','個案甲'],['C5','6'],['D5','3'],['E5','BA07'],['F5','協助沐浴與洗頭'],['G5','每週六次'],['H5','*'],['I5','23'],['E6','BA13'],['F6','陪同外出'],['H6','14']]);
+const imported=C.monthly(reportCells,['B5:B6'],'previous.xlsx','範例');assert.equal(imported.month,'2026-11');assert.equal(imported.clients[0].services[0].quota,'*');const baseline=C.compare(C.report({name:'示範服務員'}),imported,'2026-12');assert.equal(baseline.changes[0].data.services[0].actual,'');
+assert.throws(()=>C.monthly(reportCells,[],'broken.xlsx','範例'),/缺少個案姓名/);
+const duplicate=C.clone(old);duplicate.clients.push(C.client({name:'個案甲',caseNo:'OTHER'}));assert.throws(()=>C.compare(duplicate,s,'2026-12'),/同名/);
+const countIssue=C.issues(C.report({name:'範例',clients:[C.client({name:'甲',services:[C.service({code:'BA07',quota:'*',actual:'-1'})]})]}),'2026-12');assert(countIssue.some(x=>x.key==='actual'&&x.required));assert(!countIssue.some(x=>x.key==='quota'&&x.required));
+const normalized=C.normalize({schema:1,month:'2026-12',periods:[{month:'2026-12',reports:[applied]}],history:[{reason:'before',report:old}]});assert.equal(normalized.periods[0].reports[0].reviewed,false);assert.equal(normalized.history[0].report.clients.length,2);
+console.log('Monthly parser, unit sums, self-pay separation, missing records, explicit decisions, quota/actual preservation, repeat imports, previous-month actual reset, duplicate matching and backup tests passed.');
