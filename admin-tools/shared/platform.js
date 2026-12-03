@@ -1,6 +1,6 @@
 /* OFO shared navigation, accessibility, upload affordance and version guard. */
 (()=>{"use strict";
- const script=document.currentScript,root=new URL("./",script.src),release=script.dataset.release||"20261203-24",page=script.dataset.page||"home";
+ const script=document.currentScript,root=new URL("./",script.src),release=script.dataset.release||"20261203-241",page=script.dataset.page||"home";
  let dirty=false,checking=false;
  const frame=window.parent!==window;
  const mark=()=>{dirty=true};
@@ -21,7 +21,7 @@
  let pending=false;const observer=new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;enhance()})});
  observer.observe(document.body,{childList:true,subtree:true});enhance();mountNavigation();active();window.addEventListener("hashchange",active);
  if(frame)return;
- const info=document.createElement("div");info.className="ofo-shared-version";info.setAttribute("role","status");info.textContent="行政平台 V2.4｜115.12.03";document.body.append(info);
+ const info=document.createElement("div");info.className="ofo-shared-version";info.setAttribute("role","status");info.textContent="行政平台 V2.4.1｜115.12.03";document.body.append(info);
  async function check(){if(checking)return;checking=true;try{const r=await fetch(new URL("release.json",root),{cache:"no-store"});if(!r.ok)return;const v=await r.json();if(v.release&&v.release!==release&&!info.querySelector("button")){info.textContent="已有新版行政平台 "+v.version+"。請先完成或匯出目前作業，再更新。";const b=document.createElement("button");b.type="button";b.textContent="重新載入新版";b.onclick=()=>{const u=new URL(location.href);u.searchParams.set("v",v.release);location.assign(u)};info.append(b);document.querySelector("body>.ofo-shared-nav")?.after(info)}}catch(_){}finally{checking=false}}
  check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
 })();
