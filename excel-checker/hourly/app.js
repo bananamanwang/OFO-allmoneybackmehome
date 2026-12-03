@@ -49,7 +49,8 @@ function calculate(){
   const records=[...map.values()].sort((a,b)=>a.date.localeCompare(b.date));
   if(!records.length)return status('找不到可計算的每日資料。',true);
   const result=summarize(records),excess=result.days.filter(r=>r.excess>0);
-  if(result.adjustedTransport<0)warnings.push('超過 8 小時的合計大於原始交通時數，扣除後交通為負數。已依指定公式呈現，請核對工作時數與交通資料。');
+  if(result.adjustedTransport<0)warnings.unshift('⚠ 交通時數扣除後為負數：本期超時 '+result.over+' 分鐘，大於原始交通 '+result.transport+' 分鐘。請人工核對原始班表及工時，確認後才使用本結果。計算公式維持不變。');
+  $('warnings').classList.toggle('ofo-shared-warning',result.adjustedTransport<0);
   $('periodLabel').textContent=`${state.files[0].employee}｜${records[0].date} ～ ${records.at(-1).date}｜${records.length} 天資料`;
   for(const [id,value] of Object.entries({rawWork:result.work,rawTransport:result.transport,rawTotal:result.total,finalWork:result.work,finalTransport:result.adjustedTransport,overTotal:result.over}))$(id).innerHTML=amount(value);
   $('finalTransport').classList.toggle('over-value',result.adjustedTransport<0);
@@ -59,7 +60,7 @@ function calculate(){
   $('warnings').textContent=warnings.join('\n');$('warnings').classList.toggle('hidden',!warnings.length);
   $('overBody').innerHTML=excess.length?excess.map(r=>`<tr><td>${r.date}</td><td>${hourText(r.work)}</td><td>${hourText(r.transport)}</td><td>${hourText(r.total)}</td><td class="over-value">${r.excess} 分鐘</td><td class="over-value">${hourText(r.excess)}</td></tr>`).join(''):'<tr><td colspan="6" class="empty check-ok">沒有超過 8 小時的日期</td></tr>';
   $('dailyBody').innerHTML=result.days.map(r=>`<tr><td>${r.date}</td><td>${r.work} 分鐘／${hourText(r.work)}</td><td>${r.transport} 分鐘／${hourText(r.transport)}</td><td>${r.total} 分鐘／${hourText(r.total)}</td><td class="${r.excess?'over-value':'check-ok'}">${r.excess?`超過 ${r.excess} 分鐘／${hourText(r.excess)}`:'未超過 8 小時'}</td></tr>`).join('');
-  status(`已完成 ${state.files.length} 份檔案、${records.length} 天資料的驗算。`);
+  status(result.adjustedTransport<0?'已完成驗算，但交通時數為負數，請人工核對後使用。':`已完成 ${state.files.length} 份檔案、${records.length} 天資料的驗算。`,result.adjustedTransport<0);
   $('resultsPanel').classList.remove('hidden');
 }
 function init(){
