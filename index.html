@@ -1093,6 +1093,7 @@ body .ofo-brand-link:hover{text-decoration:underline}
         if(confirm('確定要清除所有填寫的資料嗎？（應上工時將會保留）')) {
             clearCalculationInputs();
             calculateHours();
+            window.OFOShared?.clearDirty();
         }
     }
 
