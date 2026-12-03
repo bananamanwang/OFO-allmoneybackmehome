@@ -1,0 +1,26 @@
+/* OFO shared screen chrome v2.4. No document or print-template styling. */
+@media screen {
+:root{--ofo-shared-red:#b72e38;--ofo-shared-deep:#91232c;--ofo-shared-line:#eadcd2;--ofo-shared-bg:#fcf8f2}
+body>.ofo-brand.ofo-shared-brand{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding:14px max(20px,calc((100vw - 1150px)/2));background:#fff;border-bottom:3px solid var(--ofo-shared-red);color:#3c3030}
+body>.ofo-shared-brand .ofo-brand-name{display:flex;align-items:center;justify-content:flex-start;min-width:0;flex:1 1 320px}
+body>.ofo-shared-brand .ofo-brand-name>a{display:block;width:410px;max-width:100%;text-decoration:none}
+body>.ofo-shared-brand .ofo-official-logo{display:block;width:100%;height:68px;max-width:410px;object-fit:contain;object-position:left center}
+body>.ofo-shared-brand .ofo-brand-tag{color:#a52330;font:800 16px/1.5 "Noto Sans TC","Microsoft JhengHei",sans-serif;letter-spacing:.05em}
+body>.ofo-shared-brand .ofo-brand-link{color:#72615c;font-size:12px;text-decoration:none}
+body>.ofo-shared-nav{position:sticky;top:0;z-index:30;box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:10px max(16px,calc((100vw - 1150px)/2));background:#fff;box-shadow:0 2px 8px #492c2a13;border-bottom:1px solid var(--ofo-shared-line);white-space:nowrap;overflow-x:auto}
+body>.ofo-shared-nav a{flex:none;display:block;border:0;background:transparent;color:#493c3e;padding:9px 13px;border-radius:6px;font-size:14px;font-weight:700;text-decoration:none;line-height:1.35}
+body>.ofo-shared-nav a[aria-current="page"],body>.ofo-shared-nav a.active{background:#fbe6e4;color:var(--ofo-shared-deep);box-shadow:inset 0 -3px var(--ofo-shared-red)}
+body>.ofo-shared-nav a:hover{background:#fff0e7;color:var(--ofo-shared-deep)}
+body>.ofo-shared-nav a:focus-visible,.ofo-shared-file:focus-visible,.ofo-shared-clear:focus-visible{outline:3px solid #d99042;outline-offset:2px}
+.ofo-shared-file:not([hidden]){box-sizing:border-box;max-width:100%;min-width:0;padding:12px;border:1px dashed #c68b79;border-radius:8px;background:#fff8f1;color:#493c3e}
+.ofo-shared-file::file-selector-button{background:#fff;color:var(--ofo-shared-deep);border:1px solid #d5ad9d;border-radius:6px;padding:8px 12px;margin-right:10px;font:inherit;font-weight:700;cursor:pointer}
+.ofo-shared-file.ofo-drag{outline:2px solid var(--ofo-shared-red);background:#ffeadc}
+.ofo-shared-file-note{display:block;color:#72615c;font-size:12px;overflow-wrap:anywhere;margin:6px 0 8px}
+.ofo-shared-clear{border-color:#d5ad9d!important}
+.ofo-shared-version{margin:8px auto;padding:7px 16px;max-width:1150px;box-sizing:border-box;font-size:12px;color:#72615c}
+.ofo-shared-version button{margin-left:8px;font:inherit;color:#91232c;background:white;border:1px solid #d5ad9d;border-radius:5px;padding:5px 9px;cursor:pointer}
+.ofo-shared-warning{color:#9b1c28!important;background:#fff0ee!important;border:2px solid #b72e38!important;border-radius:8px;padding:12px;font-weight:800}
+.receipt-integrated body>.ofo-shared-nav,.receipt-integrated body>.ofo-shared-brand,.receipt-integrated .ofo-shared-version{display:none!important}
+@media(max-width:640px){body>.ofo-brand.ofo-shared-brand{align-items:flex-start;flex-direction:column;gap:8px;padding:13px 16px}body>.ofo-shared-brand .ofo-brand-name{width:100%;flex:auto}body>.ofo-shared-brand .ofo-brand-name>a{width:320px}body>.ofo-shared-brand .ofo-official-logo{height:54px;max-width:320px}body>.ofo-shared-brand .ofo-brand-tag{font-size:14px}body>.ofo-shared-nav{padding:8px 10px;gap:4px}body>.ofo-shared-nav a{font-size:13px;padding:10px 11px}.ofo-shared-file{font-size:13px}.ofo-shared-version{padding:6px 12px}main,.workspace,.container{min-width:0}}
+}
+@media print{.ofo-shared-brand,.ofo-shared-nav,.ofo-shared-version,.ofo-shared-file-note{display:none!important}}
