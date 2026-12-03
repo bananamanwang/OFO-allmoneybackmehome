@@ -4,6 +4,9 @@ const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const catalog={'BA01':'基本身體清潔','BA02':'基本日常照顧','BA03':'測量生命徵象','BA04':'協助進食或管灌餵食','BA05-1':'餐食照顧','BA07':'協助沐浴與洗頭','BA08':'足部照護','BA10':'翻身拍背','BA11':'肢體關節活動','BA12':'協助上下樓梯','BA13':'陪同外出','BA14':'陪同就醫','BA15-1':'家務協助(自用)','BA15-2':'家務協助(共用)','BA16-1':'代購、代領、代送(自用)','BA16-2':'代購、代領、代送(共用)','BA17A':'人工氣道管內分泌物抽吸','BA17B':'口腔內分泌物抽吸','BA17C':'尿管及鼻胃管清潔與固定','BA17D1':'血糖機驗血糖','BA17D2':'甘油球通便','BA17E':'依指示置入藥盒','BA18':'安全看視','BA20':'陪伴服務','BA22':'巡視服務','BA23':'協助洗頭','BA24':'協助排泄','GA09':'居家喘息服務','SC09':'居家短照服務','ZA15-1':'(自費)家務協助'};
 const str=x=>String(x??'').trim(),code=x=>str(x).toUpperCase(),uid=()=>root.crypto?.randomUUID?.()||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2);
 const clone=x=>JSON.parse(JSON.stringify(x)),validMonth=x=>/^\d{4}-(0[1-9]|1[0-2])$/.test(x)&&+x.slice(0,4)>=1912;
+// Decode OOXML string escapes once; an escaped underscore protects literal _xHHHH_ text.
+function decodeExcelText(value){return String(value??'').replace(/_x([0-9a-f]{4})_/gi,(_,hex)=>String.fromCharCode(parseInt(hex,16)));}
+function encodeExcelText(value){return String(value??'').replace(/_(?=x[0-9a-f]{4}_)/gi,()=>'_x005F_').replace(/[\u0000-\u0008\u000b-\u001f]/g,x=>'_x'+x.charCodeAt(0).toString(16).padStart(4,'0')+'_');}
 function service(x={}){return {id:uid(),code:'',description:'',frequency:'',quota:'',actual:'',note:'',planned:null,...x};}
 function client(x={}){return {id:uid(),name:'',caseNo:'',cms:'',welfare:'',services:[],...x};}
 function report(x={}){return {id:uid(),name:'',employeeId:'',clients:[],sources:[],reviewed:false,...x};}
@@ -52,12 +55,12 @@ async function read(file){
  const zip=await root.JSZip.loadAsync(await file.arrayBuffer());if(Object.keys(zip.files).length>10000)throw Error('Excel 封裝過大。');
  async function xml(path){const entry=zip.file(path);if(!entry)throw Error('Excel 缺少 '+path);const text=await entry.async('string');if(text.length>12000000)throw Error('工作表過大。');const result=new DOMParser().parseFromString(text,'application/xml');if(result.getElementsByTagName('parsererror').length)throw Error('Excel XML 無法讀取。');return result;}
  const wb=await xml('xl/workbook.xml'),rels=await xml('xl/_rels/workbook.xml.rels'),relMap=new Map([...rels.getElementsByTagNameNS('*','Relationship')].map(x=>[x.getAttribute('Id'),x.getAttribute('Target')]));
- let strings=[];if(zip.file('xl/sharedStrings.xml'))strings=[...(await xml('xl/sharedStrings.xml')).getElementsByTagNameNS('*','si')].map(si=>[...si.getElementsByTagNameNS('*','t')].map(x=>x.textContent).join(''));
+ let strings=[];if(zip.file('xl/sharedStrings.xml'))strings=[...(await xml('xl/sharedStrings.xml')).getElementsByTagNameNS('*','si')].map(si=>decodeExcelText([...si.getElementsByTagNameNS('*','t')].map(x=>x.textContent).join('')));
  const results=[];
  for(const sh of wb.getElementsByTagNameNS('*','sheet')){if(sh.getAttribute('state')==='veryHidden')continue;const id=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'),target=relMap.get(id);if(!target)continue;const part=target.startsWith('/')?target.slice(1):'xl/'+target.replace(/^\.\//,'');if(part.includes('..'))throw Error('不支援此工作表路徑。');
   const doc=await xml(part),cells=new Map(),merges=[...doc.getElementsByTagNameNS('*','mergeCell')].map(x=>x.getAttribute('ref'));
-  for(const c of doc.getElementsByTagNameNS('*','c')){const t=c.getAttribute('t'),v=c.getElementsByTagNameNS('*','v')[0]?.textContent||'';let value=t==='s'?(strings[+v]||''):t==='inlineStr'?[...c.getElementsByTagNameNS('*','t')].map(x=>x.textContent).join(''):v;if(value!=='')cells.set(c.getAttribute('r'),value);}
-  if([...cells.values()].some(x=>/班表年月\s*[:：]/.test(x)))results.push(schedule(cells,file.name));else{const r=monthly(cells,merges,file.name,sh.getAttribute('name'));if(r)results.push(r);}
+  for(const c of doc.getElementsByTagNameNS('*','c')){const t=c.getAttribute('t'),v=c.getElementsByTagNameNS('*','v')[0]?.textContent||'';let value=t==='s'?(strings[+v]||''):t==='inlineStr'?decodeExcelText([...c.getElementsByTagNameNS('*','t')].map(x=>x.textContent).join('')):t==='str'?decodeExcelText(v):v;if(value!=='')cells.set(c.getAttribute('r'),value);}
+  if([...cells.values()].some(x=>/班表年月\s*[:：]/.test(x)))results.push(schedule(cells,file.name));else{const r=monthly(cells,merges,file.name,decodeExcelText(sh.getAttribute('name')));if(r)results.push(r);}
  }
  if(!results.length)throw Error('找不到支援的月份班表或月報表，原資料未變更。');return results;
 }
@@ -134,6 +137,6 @@ function normalize(value){if(value?.schema!==1||!Array.isArray(value.periods)||!
  const result={schema:1,month:value.month,periods:[],history:[]};for(const p of value.periods){if(!validMonth(p.month)||!Array.isArray(p.reports))throw Error('備份月份格式錯誤。');result.periods.push({month:p.month,reports:p.reports.map(r=>report({name:str(r.name),employeeId:str(r.employeeId),clients:(r.clients||[]).map(c=>client({name:str(c.name),caseNo:str(c.caseNo),cms:str(c.cms),welfare:str(c.welfare),services:(c.services||[]).map(s=>service({code:code(s.code),description:str(s.description),frequency:str(s.frequency),quota:str(s.quota),actual:str(s.actual),note:str(s.note),planned:Number.isFinite(s.planned)?s.planned:null}))})),sources:Array.isArray(r.sources)?r.sources.map(x=>({type:str(x.type),fileName:str(x.fileName),month:str(x.month),at:str(x.at)})):[]}))});}
  result.history=Array.isArray(value.history)?clone(value.history):[];return result;
 }
-root.MonthlyCore={NS,catalog,welfareOptions,str,code,uid,clone,validMonth,service,client,report,parseMonth,labelMonth,read,schedule,monthly,compare,apply,pairSources,issues,normalize};
+root.MonthlyCore={NS,catalog,welfareOptions,decodeExcelText,encodeExcelText,str,code,uid,clone,validMonth,service,client,report,parseMonth,labelMonth,read,schedule,monthly,compare,apply,pairSources,issues,normalize};
 })(typeof window==='undefined'?globalThis:window);
 

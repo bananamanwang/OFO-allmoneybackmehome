@@ -45,3 +45,13 @@ assert.deepEqual(kept.clients.map(x=>x.name),['個案甲','個案丙']);
 assert.deepEqual(kept.clients[0].services.map(x=>x.code),['BA07','BA20']);
 console.log('Monthly parser, paired upload validation, four addition/reduction types, explicit keep/remove/add choices, immutable inputs, quota/actual preservation and backup tests passed.');
 
+
+assert.equal(C.decodeExcelText('姓名_x0009_'),'姓名\t');
+assert.equal(C.decodeExcelText('_x000D__x000A_姓名_x0020_'),'\r\n姓名 ');
+assert.equal(C.decodeExcelText('_x005F_x0009_'),'_x0009_');
+assert.equal(C.decodeExcelText('_xD83D__xDE00_'),'😀');
+for(const value of ['姓名\t','原文_x0009_','原文_x005F_x0009_','備註\r\n換行','\u0001'])assert.equal(C.decodeExcelText(C.encodeExcelText(value)),value);
+const hiddenName=C.monthly(new Map([...reportCells,['H1',C.decodeExcelText('示範服務員_x0009_')]]),['B5:B6'],'encoded.xlsx','工作表1');
+assert.equal(hiddenName.name,'示範服務員');assert.equal(C.pairSources([s],[hiddenName]).length,1);
+assert.throws(()=>C.pairSources([s],[{...hiddenName,name:'另一位服務員'}]),/無法配對/);
+console.log('OOXML escaped tabs, line breaks, literal escapes, round trips and worker matching verified.');
