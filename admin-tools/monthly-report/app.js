@@ -122,8 +122,7 @@ document.addEventListener('change',async e=>{const el=e.target;try{
  }catch(err){busy=false;await ask('檔案或欄位核對',err.message);el.value='';updateUploads();}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();act('print');}});
 window.addEventListener('resize',fit);
-async function checkVersion(){try{const r=await fetch('version.json',{cache:'no-store'});if(!r.ok)return;const next=await r.json();if(next.version!==window.MonthlyVersion){$('version-notice').hidden=false;$('version-notice').textContent='已有新版 '+next.label+'。請先下載目前月報表，完成後重新整理網頁。';}}catch{}}
-setInterval(checkVersion,300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkVersion();});checkVersion();window.addEventListener('beforeunload',e=>{if(current().clients.length||current().name){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(current().clients.length||current().name){e.preventDefault();e.returnValue='';}});
 $('service-codes').innerHTML=Object.entries(C.catalog).map(([code,name])=>'<option value="'+esc(code)+'">'+esc(name)+'</option>').join('');render();
 })();
 
