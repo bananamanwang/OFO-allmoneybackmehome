@@ -1,4 +1,4 @@
-/* OFO shared screen chrome v2.4. No document or print-template styling. */
+/* OFO shared screen chrome v2.4.1. No document or print-template styling. */
 @media screen {
 :root{--ofo-shared-red:#b72e38;--ofo-shared-deep:#91232c;--ofo-shared-line:#eadcd2;--ofo-shared-bg:#fcf8f2}
 body>.ofo-brand.ofo-shared-brand{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px;padding:14px max(20px,calc((100vw - 1150px)/2));background:#fff;border-bottom:3px solid var(--ofo-shared-red);color:#3c3030}
@@ -24,3 +24,20 @@ body>.ofo-shared-nav a:focus-visible,.ofo-shared-file:focus-visible,.ofo-shared-
 @media(max-width:640px){body>.ofo-brand.ofo-shared-brand{align-items:flex-start;flex-direction:column;gap:8px;padding:13px 16px}body>.ofo-shared-brand .ofo-brand-name{width:100%;flex:auto}body>.ofo-shared-brand .ofo-brand-name>a{width:320px}body>.ofo-shared-brand .ofo-official-logo{height:54px;max-width:320px}body>.ofo-shared-brand .ofo-brand-tag{font-size:14px}body>.ofo-shared-nav{padding:8px 10px;gap:4px}body>.ofo-shared-nav a{font-size:13px;padding:10px 11px}.ofo-shared-file{font-size:13px}.ofo-shared-version{padding:6px 12px}main,.workspace,.container{min-width:0}}
 }
 @media print{.ofo-shared-brand,.ofo-shared-nav,.ofo-shared-version,.ofo-shared-file-note{display:none!important}}
+
+/* Shared header rhythm: brand, navigation, title and description. */
+@media screen{
+body>.ofo-brand.ofo-shared-brand{min-height:99px}
+body>.ofo-shared-nav{flex-wrap:nowrap;min-height:59px}
+body>header.ofo-shared-hero,body:has(#home:not([hidden]))>header.ofo-shared-hero{box-sizing:border-box;width:100%;padding:24px max(20px,calc((100vw - 1150px)/2)) 26px;min-height:0;background:linear-gradient(115deg,#a52330 0%,#c9423d 72%,#d76f39 100%);border-bottom:5px solid #e6b64c;color:#fff;align-items:flex-start;text-align:left}
+body>header.ofo-shared-hero>.wrap,body>header.ofo-shared-hero>.hero-wrap,body>header.ofo-shared-hero>.ofo-hero-inner{width:100%;max-width:none;margin:0;padding:0}
+body>header.ofo-shared-hero small,body>header.ofo-shared-hero .eyebrow{display:block;font-size:13px;line-height:1.5;color:#fff5e8;letter-spacing:.10em;margin:0 0 6px;font-weight:750}
+body>header.ofo-shared-hero h1{font-size:clamp(24px,3vw,32px);line-height:1.35;letter-spacing:.025em;margin:0 0 6px;color:white}
+body>header.ofo-shared-hero p:not(.eyebrow){font-size:15px;line-height:1.65;color:#fff5e8;margin:0}
+body>header.ofo-shared-hero .salary-nav{display:flex;gap:10px;margin:14px 0 0;padding:0;background:transparent;border:0}
+body>header.ofo-shared-hero .hero-meta{display:flex;flex-wrap:wrap;gap:8px 16px;margin:12px 0 0;color:#fff5e8;font-size:12px;line-height:1.5}
+body>header.ofo-shared-hero .ofo-title-row{align-items:center}
+.receipt-integrated body>header.ofo-shared-hero{display:none!important}
+@media(max-width:640px){body>.ofo-brand.ofo-shared-brand{min-height:0}body>.ofo-shared-nav{min-height:0}body>header.ofo-shared-hero,body:has(#home:not([hidden]))>header.ofo-shared-hero{padding:20px 16px 22px}body>header.ofo-shared-hero h1{font-size:24px}body>header.ofo-shared-hero p:not(.eyebrow){font-size:14px}}
+}
+@media print{body:has(#page-title)>header.ofo-shared-hero{display:none!important}}
