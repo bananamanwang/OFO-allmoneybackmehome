@@ -101,6 +101,22 @@ function apply(target,comparison,decisions){
  }
  next.reviewed=false;next.sources.push({type:comparison.incoming.type,fileName:comparison.incoming.fileName,month:comparison.incoming.month,at:new Date().toISOString()});return next;
 }
+function pairSources(schedules,bases){
+ if(!Array.isArray(schedules)||!schedules.length||!Array.isArray(bases)||!bases.length)throw Error('請先上傳本月班表及月報表底稿，兩份都完成後再開始比對。');
+ if(schedules.some(x=>x.type!=='schedule')||bases.some(x=>x.type!=='report'))throw Error('檔案類型不正確，請分別上傳班表與月報表。');
+ const months=[...new Set(schedules.map(x=>x.month))];if(months.length!==1)throw Error('班表包含不同月份，請分批比對。');
+ const scheduleNames=new Set(),baseNames=new Set();
+ for(const [items,names,label]of [[schedules,scheduleNames,'班表'],[bases,baseNames,'月報表']])for(const item of items){if(!str(item.name)||names.has(str(item.name)))throw Error(label+'服務員姓名缺漏或重複，請核對檔案。');names.add(str(item.name));}
+ const missingBase=schedules.filter(x=>!baseNames.has(str(x.name))).map(x=>x.name),missingSchedule=bases.filter(x=>!scheduleNames.has(str(x.name))).map(x=>x.name);
+ if(missingBase.length||missingSchedule.length)throw Error('兩份檔案的服務員無法配對。'+(missingBase.length?'缺少月報表：'+missingBase.join('、')+'。':'')+(missingSchedule.length?'缺少班表：'+missingSchedule.join('、')+'。':''));
+ return schedules.map(incoming=>{const source=bases.find(x=>str(x.name)===str(incoming.name));if(source.month>incoming.month)throw Error(source.name+'的月報表月份晚於班表月份，請核對兩份檔案。');
+  const baseline=report({name:str(incoming.name),employeeId:incoming.employeeId||'',clients:clone(source.clients),sources:[{type:'report',fileName:source.fileName,month:source.month,at:new Date().toISOString()}]});
+  if(source.month!==incoming.month)baseline.clients.forEach(c=>c.services.forEach(s=>s.actual=''));
+  const comparison=compare(baseline,incoming,incoming.month);
+  for(const change of comparison.changes){if(change.kind==='removeClient')change.title='減少個案（本月未排班）';if(change.kind==='removeService')change.title='減少服務項目（班表未列）';}
+  return {incoming,baseline,baselineSource:source,comparison};
+ });
+}
 function issues(r,month){const out=[],add=(clientId,serviceId,key,message,required=false)=>out.push({clientId,serviceId,key,message,required});
  if(!validMonth(month))add(null,null,'month','請選擇正確月份。',true);if(!str(r.name))add(null,null,'name','請填服務員姓名。',true);if(!r.clients.length)add(null,null,'clients','請新增個案。',true);
  const ids=new Set();for(const c of r.clients){if(!str(c.name))add(c.id,null,'name','請填個案姓名。',true);if(c.caseNo&&ids.has(c.caseNo))add(c.id,null,'caseNo','案號重複，請核對。',true);ids.add(c.caseNo);
@@ -116,5 +132,6 @@ function normalize(value){if(value?.schema!==1||!Array.isArray(value.periods)||!
  const result={schema:1,month:value.month,periods:[],history:[]};for(const p of value.periods){if(!validMonth(p.month)||!Array.isArray(p.reports))throw Error('備份月份格式錯誤。');result.periods.push({month:p.month,reports:p.reports.map(r=>report({name:str(r.name),employeeId:str(r.employeeId),clients:(r.clients||[]).map(c=>client({name:str(c.name),caseNo:str(c.caseNo),cms:str(c.cms),welfare:str(c.welfare),services:(c.services||[]).map(s=>service({code:code(s.code),description:str(s.description),frequency:str(s.frequency),quota:str(s.quota),actual:str(s.actual),note:str(s.note),planned:Number.isFinite(s.planned)?s.planned:null}))})),sources:Array.isArray(r.sources)?r.sources.map(x=>({type:str(x.type),fileName:str(x.fileName),month:str(x.month),at:str(x.at)})):[]}))});}
  result.history=Array.isArray(value.history)?clone(value.history):[];return result;
 }
-root.MonthlyCore={NS,catalog,str,code,uid,clone,validMonth,service,client,report,parseMonth,labelMonth,read,schedule,monthly,compare,apply,issues,normalize};
+root.MonthlyCore={NS,catalog,str,code,uid,clone,validMonth,service,client,report,parseMonth,labelMonth,read,schedule,monthly,compare,apply,pairSources,issues,normalize};
 })(typeof window==='undefined'?globalThis:window);
+
