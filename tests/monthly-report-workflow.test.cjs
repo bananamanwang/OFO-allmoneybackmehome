@@ -1,0 +1,24 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),root=path.join(__dirname,'../admin-tools/monthly-report');
+for(const file of ['core.js','workflow.js','export.js'])vm.runInThisContext(fs.readFileSync(path.join(root,file),'utf8'));
+const C=MonthlyCore,W=MonthlyWorkflow,E=MonthlyExport;
+assert.deepEqual(C.detectWorker(new Map([['B1','服務員姓名：王小明']]),3,'工作表1'),{name:'王小明',source:'姓名標籤'});
+assert.equal(C.detectWorker(new Map([['K1','居服員：'],['L1','李小華']]),3,'工作表1').name,'李小華');
+assert.equal(C.detectWorker(new Map(),3,'工作表1').name,'');
+assert.equal(C.detectWorker(new Map([['H1','示範服務員']]),3,'工作表1').name,'示範服務員');
+assert.equal(C.detectWorker(new Map([['A1','服務員姓名：甲'],['B1','服務員姓名：乙']]),3,'甲').name,'');
+const base=C.report({name:'員工甲',clients:[C.client({name:'個案甲',caseNo:'001',cms:'6',welfare:'一般戶',services:[C.service({code:'BA07',quota:'27',actual:'5',description:'沐浴',frequency:'每週六次'}),C.service({code:'BA13',quota:'4'})]}),C.client({name:'個案乙',services:[C.service({code:'BA20'})]})]});
+const before=JSON.stringify(base),working=C.clone(base),candidate=C.clone(base);working.clients[0].services[0].quota='30';working.clients[0].services[0].actual='9';working.clients[0].welfare='低收';working.clients[0].services.splice(1,1);working.clients.splice(1,1);working.clients[0].services.push(C.service({code:'BA07',selfPay:true,note:'自費'}));working.clients.push(C.client({name:'手動新增',services:[C.service({code:'BA14'})]}));candidate.clients[0].services[0].frequency='每週五次';
+const review=W.protect(working,candidate,base);assert.equal(review.changes.length,7);assert.throws(()=>W.applyProtection(review,{}),/未確認/);
+const keep=Object.fromEntries(review.changes.map(x=>[x.id,'keep'])),kept=W.applyProtection(review,keep);assert.equal(kept.clients.length,2);assert.equal(kept.clients[0].welfare,'低收');assert.equal(kept.clients[0].services[0].quota,'30');assert.equal(kept.clients[0].services[0].actual,'9');assert.equal(kept.clients[0].services[0].frequency,'每週五次');assert(kept.clients[0].services.some(C.isSelfPay));assert(!kept.clients[0].services.some(s=>s.code==='BA13'));assert(!kept.clients.some(c=>c.name==='個案乙'));assert(kept.clients.some(c=>c.name==='手動新增'));assert.equal(JSON.stringify(base),before);
+assert.equal(W.protect(kept,candidate,candidate).changes.length,review.changes.length); // retained edits stay protected on repeated comparisons
+const replaced=W.applyProtection(review,Object.fromEntries(review.changes.map(x=>[x.id,'replace'])));assert.deepEqual(replaced.clients,candidate.clients);
+assert.equal(W.protect(base,candidate,base).changes.length,0);
+assert(W.protect(working,candidate,null).changes.length>=review.changes.length-2);
+const changes=[{id:'1',kind:'addService',name:'甲',detail:'BA07 自費',title:'新增',choices:[['add','新增'],['skip','略過']]},{id:'2',kind:'removeClient',name:'乙',detail:'',title:'減少',choices:[['keep','保留'],['remove','刪除']]},...review.changes];
+assert.equal(W.visible(changes,'BA07','add').length,1);assert.equal(W.visible(changes,'','remove').length,1);assert.equal(W.visible(changes,'','undecided',{'1':'add'}).length,changes.length-1);
+const accepted=W.bulk(W.visible(changes,'','add'),{},'accept');assert.deepEqual(accepted,{'1':'add'});assert.equal(W.bulk(changes,{},'keep')['2'],'keep');assert.equal(W.bulk(changes,{},'keep')['1'],'skip');assert.equal(W.bulk(changes,{},'accept')['2'],'remove');
+const many=C.report({name:'甲',clients:Array.from({length:25},(_,i)=>C.client({name:'個案'+i,caseNo:String(i),services:Array.from({length:3},(_,j)=>C.service({code:['BA07','BA13','BA14'][j],description:'照顧服務',frequency:'每週一次',quota:'4'}))}))});
+const plan=E.layout(many);assert(plan.pages.length>1);assert.equal(plan.pages.flat().reduce((n,c)=>n+c.services.length,0),75);assert.deepEqual(plan.pages.flat().map(c=>c.name),many.clients.map(c=>c.name));assert(plan.pages.every(p=>p.reduce((n,c)=>n+c.heights.reduce((a,b)=>a+b,0),0)<=400));
+const large=C.report({name:'甲',clients:[C.client({name:'跨頁個案',services:Array.from({length:30},()=>C.service({code:'BA07',description:'沐浴'}))})]});assert(E.layout(large).warnings.some(x=>x.includes('跨頁')));assert.equal(E.layout(large).pages.flat().reduce((n,c)=>n+c.services.length,0),30);
+assert(E.pages(many,'2026-12').html.includes('第 2／'));assert(E.layout(C.report({clients:[C.client({name:'長備註',services:[C.service({code:'BA07',note:'長'.repeat(1000)})]})]})).warnings.length);
+console.log('Worker identification, immutable manual-edit protection, repeat comparisons, structural keep/delete, filtered bulk choices and A4 page planning passed.');

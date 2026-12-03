@@ -19,7 +19,7 @@ function labelMonth(month){return validMonth(month)?(+month.slice(0,4)-1911)+'�
 function schedule(cells,name){
  const all=[...cells.values()].join('\n'),ym=all.match(/班表年月\s*[:：]\s*(\d{4})(\d{2})(?!\d)/);if(!ym)throw Error('班表缺少完整月份，請使用「月份預估班表」，不使用四週班表。');
  const month=ym[1]+'-'+ym[2];if(!validMonth(month))throw Error('班表月份不正確。');
- const worker=all.match(/員工姓名\s*[:：]\s*(.*?)\s+員工編號\s*[:：]/)?.[1]?.trim();if(!worker)throw Error('無法辨識服務員姓名。');
+ const worker=all.match(/員工姓名\s*[:：]\s*(.*?)\s+員工編號\s*[:：]/)?.[1]?.trim()||'';
  const employeeId=all.match(/員工編號\s*[:：]\s*([^\s]+)/)?.[1]||'',rows=new Map();
  for(const [ref,value]of cells){const m=ref.match(/^([A-Z]+)(\d+)$/);if(m){const row=+m[2];if(!rows.has(row))rows.set(row,[]);rows.get(row).push({ref,col:m[1],value});}}
  let dates=new Map();const visits=[],clients=[];
@@ -39,7 +39,15 @@ function schedule(cells,name){
  }
  if(!visits.length)throw Error('班表內沒有可辨識的服務紀錄。');
  const header=all.match(/總工時\s*[:：]\s*([\d,]+)\s*分鐘/),minutes=visits.reduce((n,x)=>n+x.minutes,0);if(header&&+header[1].replaceAll(',','')!==minutes)throw Error('服務紀錄分鐘合計與表頭總工時不符，請確認班表完整性。');
- return {type:'schedule',month,name:worker,employeeId,clients,fileName:name,visitCount:visits.length,minutes};
+ return {type:'schedule',month,name:worker,nameSource:worker?'班表姓名標籤':'未辨識，請填寫服務員姓名',employeeId,clients,fileName:name,visitCount:visits.length,minutes};
+}
+function detectWorker(cells,headerRow,sheetName){
+ const labels=/^(?:服務員(?:姓名)?|居服員(?:姓名)?|照顧服務員(?:姓名)?|員工姓名)\s*[:：]?\s*(.*)$/;
+ const candidates=[];for(const [ref,value]of cells){const m=ref.match(/^([A-Z]+)(\d+)$/);if(!m||+m[2]>=headerRow)continue;const hit=str(value).match(labels);if(!hit)continue;let name=str(hit[1]);if(!name){let n=[...m[1]].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)+1,col='';for(;n;n=Math.floor((n-1)/26))col=String.fromCharCode(65+(n-1)%26)+col;name=str(cells.get(col+m[2]));}if(name)candidates.push(name);}
+ const unique=[...new Set(candidates)];if(unique.length===1)return {name:unique[0],source:'姓名標籤'};if(unique.length>1)return {name:'',source:'姓名標籤有多個不同值，請確認'};
+ const h=str(cells.get('H1'));if(h&&!/年|月報|工作表|sheet/i.test(h)&&!/^(?:服務員|居服員|員工姓名)[:：]?$/.test(h)&&h.length<=20&&!/\d/.test(h))return {name:h,source:'表頭 H1'};
+ const sh=str(sheetName);if(sh&&!/^(工作表|sheet)\s*\d*$/i.test(sh)&&!/(月報|班表|範例|範本|模板|明細|統計)/.test(sh)&&sh.length<=10&&!/\d/.test(sh))return {name:sh,source:'工作表名稱（請核對）'};
+ return {name:'',source:'未辨識，請填寫服務員姓名'};
 }
 function monthly(cells,merges,fileName,sheetName){
  const clean=x=>str(x).replace(/[\s\u3000]/g,''),letters=n=>{let out='';for(;n;n=Math.floor((n-1)/26))out=String.fromCharCode(65+(n-1)%26)+out;return out;},number=col=>[...col].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0);
@@ -62,7 +70,7 @@ function monthly(cells,merges,fileName,sheetName){
  }
  const value=(key,row)=>columns[key]?str(cells.get(columns[key]+row)):'';
  const mergedStart=(col,row)=>{for(const ref of merges){const m=ref.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);if(m&&m[1]===col&&m[3]===col&&row>=+m[2]&&row<=+m[4])return +m[2];}return row;};
- const name=str(cells.get('H1'))||str(sheetName),clients=[];let current=null;const rowMax=Math.max(...rows.keys());
+ const worker=detectWorker(cells,headerRow,sheetName),name=worker.name,clients=[];let current=null;const rowMax=Math.max(...rows.keys());
  for(let row=dataStart;row<=rowMax;row++){
   const n=value('name',row),parsed=parseServiceCode(value('code',row)),serviceCode=parsed.code,selfPay=parsed.selfPay||value('frequency',row)==='自費';
   if(n){const rawCms=value('cms',row),cms=rawCms.match(/^(?:第\s*)?([1-8])\s*級?$/)?.[1]||rawCms;current=client({name:n,caseNo:value('caseNo',row),cms,welfare:value('welfare',row)});clients.push(current);}
@@ -73,7 +81,7 @@ function monthly(cells,merges,fileName,sheetName){
   const noteRow=columns.note?mergedStart(columns.note,row):row;
   current.services.push(service({code:serviceCode,selfPay,description:value('description',row),frequency:value('frequency',row),quota:value('quota',row),actual:value('actual',row),note:value('note',noteRow)}));
  }
- if(!clients.length)throw Error('月報表沒有個案資料。');return {type:'report',month,name,clients,fileName,sheetName};
+ if(!clients.length)throw Error('月報表沒有個案資料。');return {type:'report',month,name,nameSource:worker.source,clients,fileName,sheetName};
 }
 async function read(file){
  if(file.size>15*1024*1024)throw Error('單一檔案請小於15MB。');if(!/\.xlsx$/i.test(file.name))throw Error('請使用 .xlsx 檔案。');
@@ -162,7 +170,7 @@ function normalize(value){if(value?.schema!==1||!Array.isArray(value.periods)||!
  const result={schema:1,month:value.month,periods:[],history:[]};for(const p of value.periods){if(!validMonth(p.month)||!Array.isArray(p.reports))throw Error('備份月份格式錯誤。');result.periods.push({month:p.month,reports:p.reports.map(r=>report({name:str(r.name),employeeId:str(r.employeeId),clients:(r.clients||[]).map(c=>client({name:str(c.name),caseNo:str(c.caseNo),cms:str(c.cms),welfare:str(c.welfare),services:(c.services||[]).map(s=>service({code:code(s.code),selfPay:s.selfPay===true,description:str(s.description),frequency:str(s.frequency),quota:str(s.quota),actual:str(s.actual),note:str(s.note),planned:Number.isFinite(s.planned)?s.planned:null}))})),sources:Array.isArray(r.sources)?r.sources.map(x=>({type:str(x.type),fileName:str(x.fileName),month:str(x.month),at:str(x.at)})):[]}))});}
  result.history=Array.isArray(value.history)?clone(value.history):[];return result;
 }
-root.MonthlyCore={NS,catalog,welfareOptions,decodeExcelText,encodeExcelText,parseServiceCode,isSelfPay,serviceKey,serviceLabel,str,code,uid,clone,validMonth,service,client,report,parseMonth,labelMonth,read,schedule,monthly,compare,apply,pairSources,issues,normalize};
+root.MonthlyCore={NS,catalog,welfareOptions,decodeExcelText,encodeExcelText,parseServiceCode,isSelfPay,serviceKey,serviceLabel,str,code,uid,clone,validMonth,service,client,report,parseMonth,labelMonth,read,schedule,detectWorker,monthly,compare,apply,pairSources,issues,normalize};
 })(typeof window==='undefined'?globalThis:window);
 
 
