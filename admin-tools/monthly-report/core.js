@@ -84,7 +84,7 @@ function compare(target,incoming,month){
   }
   for(const s of old.services)if(!codes.has(code(s.code)))changes.push({id:uid(),kind:'removeService',clientId:old.id,serviceId:s.id,name:old.name,title:'匯入檔未列此服務',detail:s.code+' '+s.description,choices:[['keep','保留'],['remove','刪除本月項目']]});
  }
- for(const c of target.clients)if(!found.has(c.id))changes.push({id:uid(),kind:'removeClient',clientId:c.id,name:c.name,title:incoming.type==='schedule'?'本月未排班':'匯入月報未列此個案',detail:'刪除僅移出本月月報表，保留匯入前快照。',choices:[['keep','保留'],['remove','刪除本月']]});
+ for(const c of target.clients)if(!found.has(c.id))changes.push({id:uid(),kind:'removeClient',clientId:c.id,name:c.name,title:incoming.type==='schedule'?'本月未排班':'匯入月報未列此個案',detail:'刪除僅移出此次月報表，原始上傳檔案不變。',choices:[['keep','保留'],['remove','刪除本月']]});
  return {changes,updates,incoming};
 }
 function apply(target,comparison,decisions){
