@@ -55,3 +55,21 @@ const hiddenName=C.monthly(new Map([...reportCells,['H1',C.decodeExcelText('示�
 assert.equal(hiddenName.name,'示範服務員');assert.equal(C.pairSources([s],[hiddenName]).length,1);
 assert.throws(()=>C.pairSources([s],[{...hiddenName,name:'另一位服務員'}]),/無法配對/);
 console.log('OOXML escaped tabs, line breaks, literal escapes, round trips and worker matching verified.');
+
+// Sanitized regression for the nine-column, single-header monthly report layout.
+const compactCells=new Map([['A1','115年11月'],['G1','居家服務'],['H1','示範服務員'],['A2','編\n號'],['B2','補助對象'],['C2','CMS'],['D2','身分'],['E2','照顧編號'],['F2','照顧組合'],['G2','服務頻率'],['H2','核定補\n助次數'],['I2','服務次數'],['A3','DEMO01'],['B3','個案甲'],['C3','第8級'],['D3','1'],['E3','BA07'],['F3','協助沐浴及洗頭'],['G3','每週6次'],['H3','27'],['E4','BA17e'],['F4','依指示置入藥盒'],['G4','每月1次'],['H4','1'],['A5','DEMO02'],['B5','個案乙'],['C5','第4級'],['D5','3'],['E5','GA09'],['F5','居家喘息'],['G5','-'],['H5','?']]);
+const compact=C.monthly(compactCells,['A3:A4','B3:B4','C3:C4','D3:D4'],'compact.xlsx','工作表1');
+assert.equal(compact.month,'2026-11');assert.equal(compact.name,'示範服務員');assert.equal(compact.clients.length,2);assert.equal(compact.clients[0].services.length,2);
+assert.equal(compact.clients[0].cms,'8');assert.equal(compact.clients[1].cms,'4');assert.equal(compact.clients[0].welfare,'1');assert.equal(compact.clients[0].services[0].quota,'27');assert.equal(compact.clients[0].services[1].code,'BA17E');assert.equal(compact.clients[1].services[0].quota,'?');
+const shiftRef=ref=>ref.replace(/^([A-Z]+)(\d+)$/,(_,col,row)=>String.fromCharCode(col.charCodeAt(0)+1)+(+row+2));
+const shifted=C.monthly(new Map([...compactCells].map(([ref,v])=>[shiftRef(ref),v])),['B5:B6','C5:C6','D5:D6','E5:E6'],'shifted.xlsx','示範服務員');
+assert.equal(shifted.month,compact.month);assert.equal(shifted.clients[0].name,'個案甲');assert.equal(shifted.clients[0].caseNo,'DEMO01');assert.equal(shifted.clients[0].services[0].quota,'27');assert.equal(shifted.clients[0].cms,'8');
+assert.throws(()=>C.monthly(compactCells,[],'broken.xlsx','工作表1'),/缺少個案姓名/);
+assert.throws(()=>C.monthly(new Map([...compactCells].filter(([ref])=>ref!=='A1')),['B3:B4'],'no-month.xlsx','工作表1'),/完整年月/);
+assert.equal(C.monthly(new Map([['A1','115年11月'],['B2','隨意清單']]),[],'unrelated.xlsx','工作表1'),null);
+assert.throws(()=>C.monthly(new Map([...compactCells,['E4','服務總計']]),['B3:B4'],'bad-code.xlsx','工作表1'),/服務代碼/);
+const warningReport=C.report({name:'示範服務員',clients:compact.clients});
+assert(C.issues(warningReport,'2026-11').some(x=>x.key==='welfare'));
+assert(C.issues(warningReport,'2026-11').some(x=>x.key==='quota'&&x.required));
+assert(!C.issues(warningReport,'2026-11').some(x=>x.key==='cms'));
+console.log('Single/double header rows, shifted columns, merged clients, CMS grade normalization, preserved uncertain data and invalid layout checks passed.');

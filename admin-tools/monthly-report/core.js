@@ -37,16 +37,36 @@ function schedule(cells,name){
  return {type:'schedule',month,name:worker,employeeId,clients,fileName:name,visitCount:visits.length,minutes};
 }
 function monthly(cells,merges,fileName,sheetName){
- const title=cells.get('A1')||'',month=parseMonth(title);if(!month||!str(cells.get('B3')).includes('補助對象')||!str(cells.get('E3')).includes('照顧編號'))return null;
- const name=str(cells.get('H1'))||sheetName,clients=[];let current=null;const rowMax=Math.max(...[...cells.keys()].map(x=>+(x.match(/\d+$/)?.[0]||0)));
- for(let row=5;row<=rowMax;row++){
-  const n=str(cells.get('B'+row)),serviceCode=code(cells.get('E'+row));
-  if(n){current=client({name:n,caseNo:str(cells.get('A'+row)),cms:str(cells.get('C'+row)),welfare:str(cells.get('D'+row))});clients.push(current);}
+ const clean=x=>str(x).replace(/[\s\u3000]/g,''),letters=n=>{let out='';for(;n;n=Math.floor((n-1)/26))out=String.fromCharCode(65+(n-1)%26)+out;return out;},number=col=>[...col].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0);
+ const aliases={caseNo:['編號','案號'],name:['補助對象','個案姓名'],cms:['CMS','CMS等級'],welfare:['身分','身分別'],code:['照顧編號','服務代碼'],description:['照顧組合','服務名稱'],frequency:['服務頻率'],quota:['核定補助次數','核定次數'],actual:['服務次數','實際服務次數'],note:['備註']};
+ const rows=new Map();for(const [ref,value]of cells){const m=ref.match(/^([A-Z]+)(\d+)$/);if(!m)continue;const row=+m[2];if(!rows.has(row))rows.set(row,[]);rows.get(row).push({col:m[1],value});}
+ let headerRow=0,columns={};
+ for(const [row,entries]of [...rows].sort((a,b)=>a[0]-b[0])){if(row>30)break;const found={};for(const [key,labels]of Object.entries(aliases)){const matches=entries.filter(x=>labels.includes(clean(x.value)));if(matches.length>1)throw Error(sheetName+' 表頭重複，請核對「'+labels[0]+'」欄位。');if(matches.length)found[key]=matches[0].col;}if(found.name&&found.code){headerRow=row;columns=found;break;}}
+ if(!headerRow)return null;
+ let month='';for(const [row,entries]of rows){if(row>=headerRow)continue;for(const item of entries){const found=parseMonth(item.value);if(found){if(month&&month!==found)throw Error(sheetName+' 表頭包含不同月份，請核對。');month=found;}}}
+ if(!month)throw Error(sheetName+' 月報表缺少可辨識的完整年月（例如115年11月），請核對表頭。');
+ // Both supported legacy layouts have contiguous columns. Fill optional missing labels only for that layout.
+ const nameColumn=number(columns.name),contiguous=number(columns.code)===nameColumn+3;
+ const defaults={caseNo:-1,cms:1,welfare:2,description:4,frequency:5,quota:6,actual:7,note:8};
+ if(contiguous)for(const [key,offset]of Object.entries(defaults))if(!columns[key]&&nameColumn+offset>0)columns[key]=letters(nameColumn+offset);
+ let dataStart=headerRow+1;
+ const below=rows.get(dataStart)||[],belowCode=code(cells.get(columns.code+dataStart));
+ if(!/^[A-Z]{2}\d{2}[A-Z\d]*(?:-\d+)?$/.test(belowCode)&&!str(cells.get(columns.name+dataStart))){
+  let subheader=false;for(const [key,labels]of Object.entries(aliases)){const matches=below.filter(x=>labels.includes(clean(x.value)));if(matches.length>1)throw Error(sheetName+' 表頭重複，請核對「'+labels[0]+'」欄位。');if(matches.length){columns[key]=matches[0].col;subheader=true;}}
+  if(subheader)dataStart++;
+ }
+ const value=(key,row)=>columns[key]?str(cells.get(columns[key]+row)):'';
+ const mergedStart=(col,row)=>{for(const ref of merges){const m=ref.match(/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/);if(m&&m[1]===col&&m[3]===col&&row>=+m[2]&&row<=+m[4])return +m[2];}return row;};
+ const name=str(cells.get('H1'))||str(sheetName),clients=[];let current=null;const rowMax=Math.max(...rows.keys());
+ for(let row=dataStart;row<=rowMax;row++){
+  const n=value('name',row),serviceCode=code(value('code',row));
+  if(n){const rawCms=value('cms',row),cms=rawCms.match(/^(?:第\s*)?([1-8])\s*級?$/)?.[1]||rawCms;current=client({name:n,caseNo:value('caseNo',row),cms,welfare:value('welfare',row)});clients.push(current);}
   if(!serviceCode)continue;
-  if(!current||(!n&&!merges.some(x=>{const m=x.match(/^B(\d+):B(\d+)$/);return m&&row>+m[1]&&row<=+m[2];})))throw Error(sheetName+'!B'+row+' 缺少個案姓名。');
+  if(!/^[A-Z]{2}\d{2}[A-Z\d]*(?:-\d+)?$/.test(serviceCode))throw Error(sheetName+'!'+columns.code+row+' 服務代碼無法辨識，請核對原檔。');
+  if(!current||(!n&&(mergedStart(columns.name,row)===row||value('name',mergedStart(columns.name,row))!==current.name)))throw Error(sheetName+'!'+columns.name+row+' 缺少個案姓名。');
   if(current.services.some(x=>x.code===serviceCode))throw Error(current.name+' 重複列出 '+serviceCode+'，請先核對月報表。');
-  const mergedNote=merges.find(x=>{const m=x.match(/^J(\d+):J(\d+)$/);return m&&row>=+m[1]&&row<=+m[2];}),noteRow=mergedNote?mergedNote.match(/\d+/)[0]:row;
-  current.services.push(service({code:serviceCode,description:str(cells.get('F'+row)),frequency:str(cells.get('G'+row)),quota:str(cells.get('H'+row)),actual:str(cells.get('I'+row)),note:str(cells.get('J'+noteRow))}));
+  const noteRow=columns.note?mergedStart(columns.note,row):row;
+  current.services.push(service({code:serviceCode,description:value('description',row),frequency:value('frequency',row),quota:value('quota',row),actual:value('actual',row),note:value('note',noteRow)}));
  }
  if(!clients.length)throw Error('月報表沒有個案資料。');return {type:'report',month,name,clients,fileName,sheetName};
 }
@@ -139,4 +159,5 @@ function normalize(value){if(value?.schema!==1||!Array.isArray(value.periods)||!
 }
 root.MonthlyCore={NS,catalog,welfareOptions,decodeExcelText,encodeExcelText,str,code,uid,clone,validMonth,service,client,report,parseMonth,labelMonth,read,schedule,monthly,compare,apply,pairSources,issues,normalize};
 })(typeof window==='undefined'?globalThis:window);
+
 
