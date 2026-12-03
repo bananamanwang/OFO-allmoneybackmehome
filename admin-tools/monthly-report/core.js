@@ -1,4 +1,5 @@
 (function(root){'use strict';
+const welfareOptions=['低收','中低收','一般戶','純自費'];
 const NS='http://schemas.openxmlformats.org/spreadsheetml/2006/main';
 const catalog={'BA01':'基本身體清潔','BA02':'基本日常照顧','BA03':'測量生命徵象','BA04':'協助進食或管灌餵食','BA05-1':'餐食照顧','BA07':'協助沐浴與洗頭','BA08':'足部照護','BA10':'翻身拍背','BA11':'肢體關節活動','BA12':'協助上下樓梯','BA13':'陪同外出','BA14':'陪同就醫','BA15-1':'家務協助(自用)','BA15-2':'家務協助(共用)','BA16-1':'代購、代領、代送(自用)','BA16-2':'代購、代領、代送(共用)','BA17A':'人工氣道管內分泌物抽吸','BA17B':'口腔內分泌物抽吸','BA17C':'尿管及鼻胃管清潔與固定','BA17D1':'血糖機驗血糖','BA17D2':'甘油球通便','BA17E':'依指示置入藥盒','BA18':'安全看視','BA20':'陪伴服務','BA22':'巡視服務','BA23':'協助洗頭','BA24':'協助排泄','GA09':'居家喘息服務','SC09':'居家短照服務','ZA15-1':'(自費)家務協助'};
 const str=x=>String(x??'').trim(),code=x=>str(x).toUpperCase(),uid=()=>root.crypto?.randomUUID?.()||'r'+Date.now().toString(36)+Math.random().toString(36).slice(2);
@@ -121,6 +122,7 @@ function issues(r,month){const out=[],add=(clientId,serviceId,key,message,requir
  if(!validMonth(month))add(null,null,'month','請選擇正確月份。',true);if(!str(r.name))add(null,null,'name','請填服務員姓名。',true);if(!r.clients.length)add(null,null,'clients','請新增個案。',true);
  const ids=new Set();for(const c of r.clients){if(!str(c.name))add(c.id,null,'name','請填個案姓名。',true);if(c.caseNo&&ids.has(c.caseNo))add(c.id,null,'caseNo','案號重複，請核對。',true);ids.add(c.caseNo);
   for(const [k,l]of [['caseNo','案號'],['cms','CMS等級'],['welfare','身分別']])if(!str(c[k]))add(c.id,null,k,l+'未填，請核對。');
+  if(str(c.welfare)&&!welfareOptions.includes(str(c.welfare)))add(c.id,null,'welfare','原檔身分別「'+str(c.welfare)+'」尚未確認，請從選單選擇。');
   if(c.cms&&!/^[1-8]$/.test(str(c.cms)))add(c.id,null,'cms','CMS請填1至8級。',true);
   if(!c.services.length)add(c.id,null,'services','請新增服務項目，或移出本月個案。',true);const codes=new Set();
   for(const s of c.services){if(!/^[A-Z]{2}\d{2}[A-Z\d]*(?:-\d+)?$/.test(code(s.code)))add(c.id,s.id,'code','請填正確服務代碼。',true);if(codes.has(code(s.code)))add(c.id,s.id,'code','同一個案服務代碼重複，請合併或核對。',true);codes.add(code(s.code));
@@ -132,6 +134,6 @@ function normalize(value){if(value?.schema!==1||!Array.isArray(value.periods)||!
  const result={schema:1,month:value.month,periods:[],history:[]};for(const p of value.periods){if(!validMonth(p.month)||!Array.isArray(p.reports))throw Error('備份月份格式錯誤。');result.periods.push({month:p.month,reports:p.reports.map(r=>report({name:str(r.name),employeeId:str(r.employeeId),clients:(r.clients||[]).map(c=>client({name:str(c.name),caseNo:str(c.caseNo),cms:str(c.cms),welfare:str(c.welfare),services:(c.services||[]).map(s=>service({code:code(s.code),description:str(s.description),frequency:str(s.frequency),quota:str(s.quota),actual:str(s.actual),note:str(s.note),planned:Number.isFinite(s.planned)?s.planned:null}))})),sources:Array.isArray(r.sources)?r.sources.map(x=>({type:str(x.type),fileName:str(x.fileName),month:str(x.month),at:str(x.at)})):[]}))});}
  result.history=Array.isArray(value.history)?clone(value.history):[];return result;
 }
-root.MonthlyCore={NS,catalog,str,code,uid,clone,validMonth,service,client,report,parseMonth,labelMonth,read,schedule,monthly,compare,apply,pairSources,issues,normalize};
+root.MonthlyCore={NS,catalog,welfareOptions,str,code,uid,clone,validMonth,service,client,report,parseMonth,labelMonth,read,schedule,monthly,compare,apply,pairSources,issues,normalize};
 })(typeof window==='undefined'?globalThis:window);
 
