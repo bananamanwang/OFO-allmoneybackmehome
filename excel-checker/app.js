@@ -476,6 +476,7 @@ function clearAll(){
   ["supervisionHours","daycareHours"].forEach(id => {$(id).value='0'});
   clearFileState();
   periodChanged();
+  window.OFOShared?.clearDirty();
 }
 
 document.addEventListener('DOMContentLoaded',init);
