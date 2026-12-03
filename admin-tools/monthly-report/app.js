@@ -33,7 +33,7 @@ function switchMonth(month){if(!C.validMonth(month))throw Error('請選擇有效
 function clearData(){
  for(const type of ['schedule','report']){stageSerial[type]++;reading[type]=false;staged[type]=null;$(type+'-files').value='';}
  pending=null;state={month:now,report:C.report()};clientId='';view='edit';zoom='fit';revision++;
- $('diff-dialog').close();$('diff-list').replaceChildren();$('diff-source').textContent='';$('diff-summary').textContent='';$('pending-label').textContent='';$('diff-apply').disabled=true;$('print-area').replaceChildren();snapshot=null;snapshotMonth='';issueCursor='';pickerTarget=null;$('service-dialog').close();$('import-panel').open=true;for(const type of ['schedule','report'])$(type+'-details').replaceChildren();$('zoom').value='fit';render();toast('已清除資料，可直接重新匯入兩份新檔案。');
+ $('diff-dialog').close();$('diff-list').replaceChildren();$('diff-source').textContent='';$('diff-summary').textContent='';$('pending-label').textContent='';$('diff-apply').disabled=true;$('print-area').replaceChildren();snapshot=null;snapshotMonth='';issueCursor='';pickerTarget=null;$('service-dialog').close();$('import-panel').open=true;for(const type of ['schedule','report'])$(type+'-details').replaceChildren();$('zoom').value='fit';render();window.OFOShared?.clearDirty();toast('已清除資料，可直接重新匯入兩份新檔案。');
 }
 function openDifferences(){
  if(!pending){toast('請先上傳兩份檔案，再按「開始比對」。');return;}
