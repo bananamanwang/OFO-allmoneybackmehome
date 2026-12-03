@@ -49,6 +49,11 @@ function detectWorker(cells,headerRow,sheetName){
  const sh=str(sheetName);if(sh&&!/^(工作表|sheet)\s*\d*$/i.test(sh)&&!/(月報|班表|範例|範本|模板|明細|統計)/.test(sh)&&sh.length<=10&&!/\d/.test(sh))return {name:sh,source:'工作表名稱（請核對）'};
  return {name:'',source:'未辨識，請填寫服務員姓名'};
 }
+function detectEmployeeId(cells,headerRow){
+ const labels=/^(?:員工編號|服務員編號|居服員編號|照顧服務員編號)\s*[:：]?\s*(.*)$/;
+ const found=new Set();for(const [ref,value]of cells){const m=ref.match(/^([A-Z]+)(\d+)$/);if(!m||+m[2]>=headerRow)continue;const hit=str(value).match(labels);if(!hit)continue;let id=str(hit[1]);if(!id){let n=[...m[1]].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0)+1,col='';for(;n;n=Math.floor((n-1)/26))col=String.fromCharCode(65+(n-1)%26)+col;id=str(cells.get(col+m[2]));}if(id)found.add(id)}
+ if(found.size>1)throw Error('月報表表頭員工編號有多個不同值，請核對。');return [...found][0]||'';
+}
 function monthly(cells,merges,fileName,sheetName){
  const clean=x=>str(x).replace(/[\s\u3000]/g,''),letters=n=>{let out='';for(;n;n=Math.floor((n-1)/26))out=String.fromCharCode(65+(n-1)%26)+out;return out;},number=col=>[...col].reduce((n,c)=>n*26+c.charCodeAt(0)-64,0);
  const aliases={caseNo:['編號','案號'],name:['補助對象','個案姓名'],cms:['CMS','CMS等級'],welfare:['身分','身分別'],code:['照顧編號','服務代碼'],description:['照顧組合','服務名稱'],frequency:['服務頻率'],quota:['核定補助次數','核定次數'],actual:['服務次數','實際服務次數'],note:['備註']};
@@ -81,7 +86,7 @@ function monthly(cells,merges,fileName,sheetName){
   const noteRow=columns.note?mergedStart(columns.note,row):row;
   current.services.push(service({code:serviceCode,selfPay,description:value('description',row),frequency:value('frequency',row),quota:value('quota',row),actual:value('actual',row),note:value('note',noteRow)}));
  }
- if(!clients.length)throw Error('月報表沒有個案資料。');return {type:'report',month,name,nameSource:worker.source,clients,fileName,sheetName};
+ if(!clients.length)throw Error('月報表沒有個案資料。');return {type:'report',month,name,nameSource:worker.source,employeeId:detectEmployeeId(cells,headerRow),clients,fileName,sheetName};
 }
 async function read(file){
  if(file.size>15*1024*1024)throw Error('單一檔案請小於15MB。');if(!/\.xlsx$/i.test(file.name))throw Error('請使用 .xlsx 檔案。');
@@ -138,16 +143,30 @@ function apply(target,comparison,decisions){
  }
  next.reviewed=false;next.sources.push({type:comparison.incoming.type,fileName:comparison.incoming.fileName,month:comparison.incoming.month,at:new Date().toISOString()});return next;
 }
+function matchWorkers(schedules,bases){
+ const getId=x=>str(x.employeeId),getName=x=>str(x.name);
+ for(const [items,label] of [[schedules,'班表'],[bases,'月報表']]){
+  const ids=new Set(),names=new Map();
+  for(const item of items){const id=getId(item),name=getName(item);if(!name)throw Error(label+'服務員姓名缺漏，請核對檔案。');if(id&&ids.has(id))throw Error(label+'員工編號重複，請核對檔案。');if(id)ids.add(id);const group=names.get(name)||[];group.push(item);names.set(name,group);}
+  for(const group of names.values())if(group.length>1&&group.some(x=>!getId(x)))throw Error(label+'有同名服務員且缺少員工編號，請核對檔案。');
+ }
+ const used=new Set(),pairs=[];
+ for(const incoming of schedules){const id=getId(incoming),name=getName(incoming);
+  let found=id?bases.filter(x=>getId(x)===id):[];
+  if(found.length&&getName(found[0])!==name)throw Error('員工編號相同但姓名不同，請核對班表及月報表底稿。');
+  if(!found.length)found=bases.filter(x=>getName(x)===name&&(!id||!getId(x)));
+  if(found.length!==1||used.has(found[0]))throw Error('班表與月報表服務員無法唯一配對，請確認姓名與員工編號。');
+  used.add(found[0]);pairs.push([incoming,found[0]]);
+ }
+ if(used.size!==bases.length)throw Error('部分月報表底稿未能配對班表。');
+ return pairs;
+}
 function pairSources(schedules,bases){
  if(!Array.isArray(schedules)||!schedules.length||!Array.isArray(bases)||!bases.length)throw Error('請先上傳本月班表及月報表底稿，兩份都完成後再開始比對。');
  if(schedules.some(x=>x.type!=='schedule')||bases.some(x=>x.type!=='report'))throw Error('檔案類型不正確，請分別上傳班表與月報表。');
  const months=[...new Set(schedules.map(x=>x.month))];if(months.length!==1)throw Error('班表包含不同月份，請分批比對。');
- const scheduleNames=new Set(),baseNames=new Set();
- for(const [items,names,label]of [[schedules,scheduleNames,'班表'],[bases,baseNames,'月報表']])for(const item of items){if(!str(item.name)||names.has(str(item.name)))throw Error(label+'服務員姓名缺漏或重複，請核對檔案。');names.add(str(item.name));}
- const missingBase=schedules.filter(x=>!baseNames.has(str(x.name))).map(x=>x.name),missingSchedule=bases.filter(x=>!scheduleNames.has(str(x.name))).map(x=>x.name);
- if(missingBase.length||missingSchedule.length)throw Error('兩份檔案的服務員無法配對。'+(missingBase.length?'缺少月報表：'+missingBase.join('、')+'。':'')+(missingSchedule.length?'缺少班表：'+missingSchedule.join('、')+'。':''));
- return schedules.map(incoming=>{const source=bases.find(x=>str(x.name)===str(incoming.name));if(source.month>incoming.month)throw Error(source.name+'的月報表月份晚於班表月份，請核對兩份檔案。');
-  const baseline=report({name:str(incoming.name),employeeId:incoming.employeeId||'',clients:clone(source.clients),sources:[{type:'report',fileName:source.fileName,month:source.month,at:new Date().toISOString()}]});
+ return matchWorkers(schedules,bases).map(([incoming,source])=>{if(source.month>incoming.month)throw Error(source.name+'的月報表月份晚於班表月份，請核對兩份檔案。');
+  const baseline=report({name:str(incoming.name),employeeId:incoming.employeeId||source.employeeId||'',clients:clone(source.clients),sources:[{type:'report',fileName:source.fileName,month:source.month,at:new Date().toISOString()}]});
   if(source.month!==incoming.month)baseline.clients.forEach(c=>c.services.forEach(s=>s.actual=''));
   const comparison=compare(baseline,incoming,incoming.month);
   for(const change of comparison.changes){if(change.kind==='removeClient')change.title='減少個案（本月未排班）';if(change.kind==='removeService')change.title='減少服務項目（班表未列）';}
