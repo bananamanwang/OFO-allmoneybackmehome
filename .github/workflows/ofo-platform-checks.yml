@@ -1,0 +1,23 @@
+name: OFO platform checks
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "admin-tools/**"
+      - "excel-checker/**"
+      - "index.html"
+      - "tools/platform-smoke.cjs"
+      - "tools/audit_public_repo.py"
+      - ".github/workflows/ofo-platform-checks.yml"
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Static smoke and synthetic regression tests
+        run: node tools/platform-smoke.cjs
+      - name: Public repository risk screen
+        run: python3 tools/audit_public_repo.py
