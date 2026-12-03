@@ -1,1 +1,1 @@
-window.MonthlyVersion='20261203-opt-1';
+window.MonthlyVersion='20261203-24';
