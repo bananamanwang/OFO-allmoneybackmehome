@@ -76,8 +76,8 @@ function finishComparison(){pending=null;$('diff-dialog').close();$('import-pane
 async function startComparison(){
  if(reading.schedule||reading.report)throw Error('檔案仍在讀取，請稍候。');if(pending)throw Error('請先完成或取消目前的差異處理。');
  const pairs=C.pairSources(staged.schedule,staged.report);if(pairs.length!==1)throw Error('每次請比對一位服務員的兩份檔案。');const pair=pairs[0];
- let ignoreWorking=false;const previousName=snapshot?.name||current().name;
- if((current().clients.length||current().name)&&(state.month!==pair.incoming.month||previousName&&previousName!==pair.incoming.name)){
+ let ignoreWorking=false;const previousName=snapshot?.name||current().name,previousId=snapshot?.employeeId||current().employeeId||'';
+ if((current().clients.length||current().name)&&(state.month!==pair.incoming.month||previousName&&previousName!==pair.incoming.name||previousId&&pair.incoming.employeeId&&previousId!==pair.incoming.employeeId)){
   if(!await ask('匯入不同服務員或月份','目前：'+(current().name||'未填姓名')+'／'+C.labelMonth(state.month)+'。匯入：'+pair.incoming.name+'／'+C.labelMonth(pair.incoming.month)+'。確認後將改為製作匯入的月報表，取代目前內容；請先下載需要保留的資料。',true))return;ignoreWorking=true;
  }
  pending={...pair,ignoreWorking,decisions:{},revision};resetDiffFilters();render();if(pair.comparison.changes.length)openDifferences();else commitPair(pending);
