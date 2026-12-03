@@ -8,6 +8,7 @@ on:
       - "excel-checker/**"
       - "index.html"
       - "tools/platform-smoke.cjs"
+      - "tools/platform-browser.cjs"
       - "tools/audit_public_repo.py"
       - ".github/workflows/ofo-platform-checks.yml"
 permissions:
@@ -15,9 +16,25 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - name: Static smoke and synthetic regression tests
         run: node tools/platform-smoke.cjs
+      - name: Install optional PDF text inspection tool
+        run: |
+          if ! command -v pdftotext >/dev/null; then sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils || true; fi
       - name: Public repository risk screen
         run: python3 tools/audit_public_repo.py
+      - name: Browser smoke tests
+        run: |
+          npm install --no-save --no-package-lock playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8123 > /tmp/ofo-http.log 2>&1 &
+          node tools/platform-browser.cjs
+      - name: Check publicly served version
+        run: |
+          if curl --fail --silent --show-error --max-time 20 https://bananamanwang.github.io/OFO-allmoneybackmehome/admin-tools/ -o /tmp/ofo-live.html; then
+            if grep -q '行政平台 V2.4' /tmp/ofo-live.html; then echo "LIVE: V2.4 homepage verified"; else echo "LIVE: endpoint reachable; V2.4 marker not yet visible"; fi
+          else echo "LIVE: public URL could not be verified"; fi
+
