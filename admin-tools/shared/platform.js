@@ -1,0 +1,24 @@
+/* OFO shared navigation, accessibility, upload affordance and version guard. */
+(()=>{"use strict";
+ const script=document.currentScript,root=new URL("./",script.src),release=script.dataset.release||"20261203-24",page=script.dataset.page||"home";
+ let dirty=false,checking=false;
+ const frame=window.parent!==window;
+ const mark=()=>{dirty=true};
+ function active(){const nav=document.querySelector("body>.ofo-shared-nav");if(!nav)return;const key=page==="home"?(["#billing","#bank"].includes(location.hash)?"billing":"home"):page;nav.querySelectorAll("[data-ofo-page]").forEach(a=>{if(a.dataset.ofoPage===key)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+ function enhance(){for(const input of document.querySelectorAll('input[type="file"]')){if(input.dataset.ofoEnhanced||input.hidden||input.closest(".drop-zone,[hidden]")||getComputedStyle(input).display==="none")continue;input.dataset.ofoEnhanced="1";input.classList.add("ofo-shared-file");const note=document.createElement("span");note.className="ofo-shared-file-note";note.setAttribute("role","status");note.textContent="可選取檔案，或拖曳至此。";input.after(note);input.addEventListener("change",()=>{note.textContent=input.files.length?"已選擇："+Array.from(input.files,f=>f.name).join("、"):"尚未選擇檔案"});for(const type of ["dragenter","dragover"])input.addEventListener(type,e=>{e.preventDefault();if(!input.disabled)input.classList.add("ofo-drag")});input.addEventListener("dragleave",()=>input.classList.remove("ofo-drag"));input.addEventListener("drop",e=>{e.preventDefault();input.classList.remove("ofo-drag");if(input.disabled)return;const files=e.dataTransfer.files;if(!input.multiple&&files.length!==1){note.textContent="此欄位一次只能選擇一份檔案。";return}try{const dt=new DataTransfer();for(const f of files){const accept=input.accept.split(",").map(s=>s.trim().toLowerCase()).filter(Boolean);if(accept.length&&!accept.some(s=>s.startsWith(".")?f.name.toLowerCase().endsWith(s):s.endsWith("/*")?f.type.startsWith(s.slice(0,-1)):f.type===s)){note.textContent="檔案格式不符，請重新選擇。";return}dt.items.add(f)}input.files=dt.files;mark();input.dispatchEvent(new Event("change",{bubbles:true}))}catch(err){note.textContent="請使用檔案選取按鈕。"}})}
+ for(const b of document.querySelectorAll("button"))if(/^(?:🗑️\s*)?(?:一鍵清除資料|清除檔案|清除本期資料|清除本機印章|重新開始|清除資料)$/.test(b.textContent.trim()))b.classList.add("ofo-shared-clear");
+ for(const id of ["status","reviewStatus","sourceFileStatus","registryFileStatus","wfReceiptStatus","wfDiffStatus","stampStatus","warnings","loader"]) {const el=document.getElementById(id);if(el&&!el.hasAttribute("role"))el.setAttribute("role","status")}
+ }
+ document.addEventListener("input",e=>{if(e.isTrusted&&e.target.matches("input,textarea,select")&&!/^stamp[12]$/.test(e.target.id))mark()},true);
+ document.addEventListener("change",e=>{if(e.isTrusted&&e.target.matches("input,textarea,select")&&!/^stamp[12]$/.test(e.target.id))mark()},true);
+ document.addEventListener("drop",e=>{if(e.dataTransfer?.files?.length)mark()},true);
+ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(["resetButton"].includes(b.id)&&["salary","hourly"].includes(page))dirty=false;if(page==="manual"&&b.classList.contains("clear-btn"))dirty=false;if(page==="newcase"&&b.matches('[data-action="demo"]'))mark()});
+ if(!frame)window.addEventListener("beforeunload",e=>{let childDirty=false;try{childDirty=Array.from(document.querySelectorAll("iframe")).some(f=>f.contentWindow.OFOShared?.isDirty())}catch(_){}if(dirty||childDirty){e.preventDefault();e.returnValue=""}});
+ window.OFOShared={isDirty:()=>dirty,markDirty:mark,clearDirty:()=>{dirty=false}};
+ let pending=false;const observer=new MutationObserver(()=>{if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;enhance()})});
+ observer.observe(document.body,{childList:true,subtree:true});enhance();active();window.addEventListener("hashchange",active);
+ if(frame)return;
+ const info=document.createElement("div");info.className="ofo-shared-version";info.setAttribute("role","status");info.textContent="行政平台 V2.4｜115.12.03";document.body.append(info);
+ async function check(){if(checking)return;checking=true;try{const r=await fetch(new URL("release.json",root),{cache:"no-store"});if(!r.ok)return;const v=await r.json();if(v.release&&v.release!==release&&!info.querySelector("button")){info.textContent="已有新版行政平台 "+v.version+"。請先完成或匯出目前作業，再更新。";const b=document.createElement("button");b.type="button";b.textContent="重新載入新版";b.onclick=()=>{const u=new URL(location.href);u.searchParams.set("v",v.release);location.assign(u)};info.append(b);document.querySelector("body>.ofo-shared-nav")?.after(info)}}catch(_){}finally{checking=false}}
+ check();document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
+})();
