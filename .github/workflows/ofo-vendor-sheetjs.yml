@@ -1,0 +1,34 @@
+name: Vendor pinned SheetJS
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [".github/workflows/ofo-vendor-sheetjs.yml"]
+permissions:
+  contents: write
+concurrency:
+  group: ofo-sheetjs-vendor
+  cancel-in-progress: false
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Download exact official release
+        run: |
+          mkdir -p admin-tools/shared/vendor
+          curl --fail --show-error --silent --location --proto '=https' --max-time 60 https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js -o admin-tools/shared/vendor/xlsx-0.20.3.full.min.js
+          curl --fail --show-error --silent --location --proto '=https' --max-time 60 https://cdn.sheetjs.com/xlsx-0.20.3/package/LICENSE -o admin-tools/shared/vendor/SHEETJS-LICENSE.txt
+          node -e 'const x=require("./admin-tools/shared/vendor/xlsx-0.20.3.full.min.js"); if(x.version!=="0.20.3")throw Error("wrong version"); const w=x.utils.book_new();x.utils.book_append_sheet(w,x.utils.aoa_to_sheet([["test",123]]),"Sheet1");const b=x.write(w,{type:"buffer",bookType:"biff8"});if(x.read(b,{type:"buffer"}).Sheets.Sheet1.B1.v!==123)throw Error("XLS roundtrip failed")'
+          (cd admin-tools/shared/vendor && sha256sum xlsx-0.20.3.full.min.js SHEETJS-LICENSE.txt > SHA256SUMS)
+      - name: Commit verified library only
+        run: |
+          git config user.name "OFO dependency maintenance"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add admin-tools/shared/vendor/
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Vendor official SheetJS 0.20.3 and license"
+          git push origin HEAD:main
