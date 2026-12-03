@@ -6,7 +6,7 @@ let staged={schedule:null,report:null},reading={schedule:false,report:false},sta
 const current=()=>state.report,selected=()=>current().clients.find(c=>c.id===clientId)||current().clients[0];
 function toast(text){$('toast').textContent=text;$('toast').hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').hidden=true,4500);}
 function ask(title,message,confirm=false){return new Promise(resolve=>{const d=$('message-dialog');$('message-title').textContent=title;$('message-body').textContent=message;$('message-cancel').hidden=!confirm;$('message-ok').textContent=confirm?'確認':'知道了';const finish=value=>{d.close();d.oncancel=null;resolve(value);};$('message-ok').onclick=()=>finish(true);$('message-cancel').onclick=()=>finish(false);d.oncancel=e=>{e.preventDefault();finish(false);};d.showModal();});}
-function touch(){revision++;current().reviewed=false;$('reviewed').checked=false;}
+function touch(){window.OFOShared?.markDirty();revision++;current().reviewed=false;$('reviewed').checked=false;}
 function input(label,key,value,cid,sid='',options={}){
  const id='fld-'+cid+'-'+sid+'-'+key,attrs=' id="'+id+'" data-c="'+cid+'" data-s="'+sid+'" data-field="'+key+'" ';
  let control;
@@ -122,7 +122,7 @@ document.addEventListener('change',async e=>{const el=e.target;try{
  }catch(err){busy=false;await ask('檔案或欄位核對',err.message);el.value='';updateUploads();}});
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='p'){e.preventDefault();act('print');}});
 window.addEventListener('resize',fit);
-window.addEventListener('beforeunload',e=>{if(current().clients.length||current().name){e.preventDefault();e.returnValue='';}});
+
 $('service-codes').innerHTML=Object.entries(C.catalog).map(([code,name])=>'<option value="'+esc(code)+'">'+esc(name)+'</option>').join('');render();
 })();
 
