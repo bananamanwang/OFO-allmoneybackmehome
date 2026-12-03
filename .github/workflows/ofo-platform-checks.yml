@@ -15,7 +15,7 @@ permissions:
   contents: read
 jobs:
   checks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -33,6 +33,7 @@ jobs:
           python3 -m http.server 8123 > /tmp/ofo-http.log 2>&1 &
           node tools/platform-browser.cjs
       - name: Check publicly served version
+        if: always()
         run: |
           if curl --fail --silent --show-error --max-time 20 https://bananamanwang.github.io/OFO-allmoneybackmehome/admin-tools/ -o /tmp/ofo-live.html; then
             if grep -q '行政平台 V2.4' /tmp/ofo-live.html; then echo "LIVE: V2.4 homepage verified"; else echo "LIVE: endpoint reachable; V2.4 marker not yet visible"; fi
