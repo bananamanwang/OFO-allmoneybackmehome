@@ -31,3 +31,6 @@
 
 /* All public report text is centered in preview and print. */
 .paper-title>strong,.paper-title>b{text-align:center}.report-table th,.report-table td{vertical-align:middle;text-align:center}
+
+
+.self-pay-option{margin:0 0 12px;font-weight:650;color:var(--primary)}
