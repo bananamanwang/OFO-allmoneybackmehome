@@ -1,5 +1,5 @@
 (function(root){'use strict';
-const fields=['health','mental','economic','social','family','plan'];
+const fields=['health','mental','economic','social'];
 const patterns={health:/疾病|病史|患有|高血壓|糖尿病|治療|服藥|回診|行走|移位|跌倒|沐浴|洗澡|飲食|吞嚥|失禁|穿衣/,mental:/意識|認知|情緒|精神|理解|表達|記憶|視力|聽力|視覺|聽覺/,economic:/經濟|收入|支出|補助|年金|津貼|金錢|費用|自付/,social:/姪女|姪子|家屬|親友|鄰居|互動|探視|支持|照顧者/,family:/獨居|同住|配偶|夫妻|子女|案子|案女|案妻|案夫|離婚|婚姻|兄弟|姊妹|姐妹|姪女|姪子/,plan:/BA\d|GA\d|SC\d|服務|核定|計畫|每週|每月/};
 function evidence(s,key){
  const re=patterns[key]||/./;const entries=[];
