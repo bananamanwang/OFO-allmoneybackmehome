@@ -41,3 +41,8 @@ body>header.ofo-shared-hero .ofo-title-row{align-items:center}
 @media(max-width:640px){body>.ofo-brand.ofo-shared-brand{min-height:0}body>.ofo-shared-nav{min-height:0}body>header.ofo-shared-hero,body:has(#home:not([hidden]))>header.ofo-shared-hero{padding:20px 16px 22px}body>header.ofo-shared-hero h1{font-size:24px}body>header.ofo-shared-hero p:not(.eyebrow){font-size:14px}}
 }
 @media print{body:has(#page-title)>header.ofo-shared-hero{display:none!important}}
+
+.ofo-action-links{display:flex;gap:.5rem;justify-content:flex-end;max-width:1150px;margin:auto;padding:.35rem 1rem}
+.ofo-action-links:empty{display:none}
+.ofo-action-links button{font:inherit;font-size:.875rem;padding:.4rem .8rem;color:#76252c;background:white;border:1px solid #d5ad9d;border-radius:.4rem}
+@media print{.ofo-action-links{display:none}}
