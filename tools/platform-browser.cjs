@@ -14,5 +14,22 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  let accepted=false;life.once('dialog',async d=>{assert.equal(d.type(),'beforeunload');accepted=true;await d.accept()});await life.goto(base+'admin-tools/?v=20261203-242');await life.waitForFunction(()=>window.OFOShared);
  assert(accepted,'exit confirmed');assert(await life.evaluate(()=>sessionStorage.getItem('ofo:temp:exit-test')===null&&localStorage.getItem('ofo:exit-test-persistent')==='keep'&&!OFOShared.isDirty()),'confirmed departure clears temp only');
  await life.evaluate(()=>localStorage.removeItem('ofo:exit-test-persistent'));await life.close();console.log('PASS: exit confirmation, cancel preserves work, confirm clears temp, persistent settings preserved, no update banner.');
+
+ // Newcase: test the actual DOCX templates and both PDF contract variants with synthetic data.
+ const intake=await browser.newPage();await intake.goto(base+'admin-tools/newcase/');await intake.waitForFunction(()=>window.IntakeDocuments&&window.OFOShared);
+ await intake.locator('[data-action="demo"]').click();await intake.locator('[data-path="district"]').waitFor();
+ await intake.locator('[data-path="district"]').selectOption('西螺');await intake.locator('[data-path="signerChoice"]').selectOption('client');await intake.locator('[data-action="next"]').click();
+ await intake.locator('[data-path="majorDisease"]').waitFor();assert.equal(await intake.locator('[data-path="summaries.family"],[data-path="summaries.plan"]').count(),0);
+ assert.equal(await intake.locator('[data-path="portraitConsent"]').inputValue(),'agree');assert(await intake.locator('[data-path="privacyConsent"]').isChecked());
+ await intake.locator('[data-path="majorDisease"]').fill('測試病史：高血壓、糖尿病');
+ const result=await intake.evaluate(async()=>{
+  const s=IntakeCore.empty();s.client.name='測試個案';s.signerChoice='client';s.majorDisease='高血壓、糖尿病';s.summaries.family='不應輸出';s.summaries.plan='不應輸出';
+  const xml=async(k)=>{const out=await IntakeDocuments.word(k,s);return (await JSZip.loadAsync(out.bytes)).file('word/document.xml').async('string')};
+  const districts=[];for(const d of ['西螺','斗六','']){s.district=d;const body=await xml('basic');districts.push(body.includes('雲林縣'+(d||'　　')+'區個案基本資料表')&&!body.includes('不應輸出'))}
+  const dispatch=(await xml('dispatch')).includes('主要疾病：高血壓、糖尿病');
+  const fontZip=await JSZip.loadAsync(await (await fetch('assets/fill-font-final.zip')).arrayBuffer());const font=await fontZip.file('fill-font-final.ttf').async('uint8array');
+  const pdfs=[];for(const type of ['home','respite']){s.contractType=type;const pdf=new Uint8Array(await (await fetch('assets/'+type+'.pdf')).arrayBuffer());const contract=IntakeCore.contractState(s);const out=await ContractCore.generate(contract,{pdf,font});const count=(await PDFLib.PDFDocument.load(out.bytes)).getPageCount();pdfs.push({type,count,agree:out.drawn.some(x=>x.key==='portrait.agree'&&x.page===(type==='home'?6:8)),privacy:out.drawn.some(x=>x.key==='privacyConsent'&&x.page===(type==='home'?7:9)),disagree:out.drawn.some(x=>x.key==='portrait.disagree')});}
+  return {districts,dispatch,pdfs};
+ });assert.deepEqual(result.districts,[true,true,true]);assert(result.dispatch);assert.deepEqual(result.pdfs,[{type:'home',count:14,agree:true,privacy:true,disagree:false},{type:'respite',count:10,agree:true,privacy:true,disagree:false}]);await intake.close();console.log('PASS: newcase UI fields, Word district and disease, family/plan blank, home 14/respite 10-page PDF consent checkmarks.');
  assert.deepEqual(errors,[]);console.log('PASS: desktop/mobile navigation, consistent header order and position, local official logo, workflow order and no uncaught page exceptions.');
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
