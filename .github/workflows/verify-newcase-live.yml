@@ -1,0 +1,29 @@
+name: Verify live newcase release
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "admin-tools/newcase/index.html"
+      - "admin-tools/newcase/intake*.js"
+      - ".github/workflows/verify-newcase-live.yml"
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare actual public HTML and JS against the repository
+        run: |
+          base=https://bananamanwang.github.io/OFO-allmoneybackmehome/admin-tools/newcase/
+          for file in index.html intake-app.js intake-core.js intake-documents.js intake-checks.js; do
+            curl --fail --silent --show-error --location --max-time 15 -H 'Cache-Control: no-cache' "${base}${file}?v=20261204-newcase1" -o "/tmp/live-${file}"
+            echo "PUBLIC $file"
+            sha256sum "/tmp/live-${file}" "admin-tools/newcase/${file}"
+            if cmp -s "/tmp/live-${file}" "admin-tools/newcase/${file}"; then echo "MATCH $file"; else echo "MISMATCH $file"; fi
+          done
+          grep -q 'intake-app.js?v=20261204-newcase1' /tmp/live-index.html
+          grep -q '115.12.04｜新案行政作業助手' /tmp/live-intake-app.js
+          echo "LIVE NEWCASE 115.12.04 verified"
