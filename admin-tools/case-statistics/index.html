@@ -14,7 +14,7 @@ function roster(rows){
  if(!range)throw Error('個案清冊缺少統計區間');
  const [a,b]=range.split(/[~～]/).map(v=>dateKey(v.trim()));
  if(a%100!==1||Math.floor(a/100)!==Math.floor(b/100)||b%100!==new Date(Math.floor(a/10000),Math.floor(a/100)%100,0).getDate())throw Error('請匯出完整單月的個案清冊');
- const cases=rows.filter(r=>r.C&&r.D&&r.H).map(r=>({id:r.H.trim().toUpperCase(),name:r.D,town:r.IH||'鄉鎮未填',start:dateKey(r.I),end:r.K?dateKey(r.K):Infinity}));
+ const cases=rows.filter(r=>r.C&&r.D&&r.H).map(r=>({id:r.H.trim().toUpperCase(),name:r.D,town:r.IH||'鄉鎮未填',start:dateKey(r.I),end:r.K?dateKey(r.K):Infinity,living:(r.BG||'').trim(),dementia:String(r.DK||'').split(/[、，,；;]/).some(v=>v.trim()==='失智症'),dementiaNote:String(r.DW||'').includes('失智')}));
  if(!cases.length)throw Error('無法辨識清冊個案資料');
  return {a,b,cases};
 }
@@ -36,15 +36,15 @@ function calculate(c,s){
  if(Math.floor(c.a/100)!==s.month)throw Error('兩份檔案月份不同，請清除後重新選取同月份檔案');
  const people=new Map();
  for(const r of c.cases){if(!people.has(r.id))people.set(r.id,[]);people.get(r.id).push(r)}
- const groups=new Map(),total=Array.from({length:5},()=>[]);
+ const groups=new Map(),total=Array.from({length:7},()=>[]);
  function add(town,name,flags){
-  if(!groups.has(town))groups.set(town,Array.from({length:5},()=>[]));
+  if(!groups.has(town))groups.set(town,Array.from({length:7},()=>[]));
   flags.forEach((included,i)=>{if(included){const person={town,name};groups.get(town)[i].push(person);total[i].push(person)}});
  }
  for(const [id,rows] of people){rows.sort((x,y)=>y.start-x.start);const active=rows.find(r=>r.start<=c.b&&r.end>c.b),ref=active||rows.find(r=>r.start<=c.b)||rows[0],srv=s.ids.has(id);
- add(ref.town,ref.name,[active,srv,rows.some(r=>r.start>=c.a&&r.start<=c.b),rows.some(r=>r.end>=c.a&&r.end<=c.b),active&&!srv]);
+ add(ref.town,ref.name,[active,srv,rows.some(r=>r.start>=c.a&&r.start<=c.b),rows.some(r=>r.end>=c.a&&r.end<=c.b),active&&!srv,active&&active.living==='獨居',active&&active.dementia]);
  }
- for(const id of s.ids)if(!people.has(id))add('服務有紀錄、清冊未配對',s.names.get(id)||'服務明細未填姓名',[false,true,false,false,false]);
+ for(const id of s.ids)if(!people.has(id))add('服務有紀錄、清冊未配對',s.names.get(id)||'服務明細未填姓名',[false,true,false,false,false,false,false]);
  return {groups,total,missing:total[4].map(p=>[p.town,p.name])};
 }
 async function parse(file){
@@ -58,7 +58,7 @@ async function parse(file){
  return names[0]==='資料表'?['c',roster(tables[0])]:['s',services(tables)];
 }
 function node(t,v){const n=document.createElement(t);n.textContent=v;return n}
-function show(c,s){const {groups,total,missing}=calculate(c,s),out=el('out'),sec=node('section',''),labels=['月底在案','當月服務','當月新案（起服）','當月結案','在案未服務'];sec.append(node('h2',Math.floor(s.month/100)+' 年 '+s.month%100+' 月'));const cards=node('div','');cards.className='cards';const dialog=node('dialog','');
+function show(c,s){const {groups,total,missing}=calculate(c,s),out=el('out'),sec=node('section',''),labels=['月底在案','當月服務','當月新案（起服）','當月結案','在案未服務','月底在案獨居','月底在案失智（病史登錄）'];sec.append(node('h2',Math.floor(s.month/100)+' 年 '+s.month%100+' 月'));const cards=node('div','');cards.className='cards';const dialog=node('dialog','');
  const title=node('h2','');title.id='names-title';dialog.setAttribute('aria-labelledby',title.id);
  const close=node('button','關閉');close.type='button';close.onclick=()=>dialog.close();
  const list=node('div','');dialog.append(close,title,list);
@@ -79,7 +79,7 @@ function show(c,s){const {groups,total,missing}=calculate(c,s),out=el('out'),sec
    dialog.showModal();dialog.scrollTop=0;
   };return button;
  }
- labels.forEach((v,i)=>cards.append(countButton('全區',v,total[i],true)));sec.append(cards);
+ labels.forEach((v,i)=>cards.append(countButton('全區',v,total[i],true)));sec.append(cards);sec.append(node('p','獨居依清冊「居住狀況」登錄為獨居計算；失智依疾病史明列「失智症」計算，範圍皆為月底在案者。'));const activeRows=c.cases.filter(r=>r.start<=c.b&&r.end>c.b),unknownLiving=new Set(activeRows.filter(r=>!r.living).map(r=>r.id)),notesOnly=new Set(activeRows.filter(r=>r.dementiaNote&&!r.dementia).map(r=>r.id));if(unknownLiving.size||notesOnly.size)sec.append(node('p','待核對：居住狀況未填 '+unknownLiving.size+' 人；其他疾病備註提及失智、疾病史未勾選失智症 '+notesOnly.size+' 人。請至全家寶個案基本資料／疾病史確認登錄。'));
  const wrap=node('div','');wrap.className='scroll';const table=node('table','');
  const header=table.createTHead().insertRow();for(const label of ['鄉鎮',...labels])header.append(node('th',label));
  function addRow(parent,scope,buckets){const tr=parent.insertRow();tr.insertCell().textContent=scope;buckets.forEach((people,i)=>tr.insertCell().append(countButton(scope,labels[i],people)))}
