@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>居服每月會議統計</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#233e38;font:16px/1.6 system-ui,sans-serif}main{width:100%;max-width:1920px;min-width:1280px;margin:auto;padding:32px 24px}h1{font-size:clamp(28px,4vw,44px);margin:0}h2{font-size:22px}header{border-bottom:3px solid #197565;padding-bottom:16px}label{display:block;font-weight:700}section,details{background:white;border:1px solid #d7dfd8;border-radius:12px;padding:20px;margin:18px 0}.upload{border:2px dashed #629789}.hover{background:#e2f2ec}input{max-width:100%;margin:12px 0}button,input::file-selector-button{border:0;border-radius:6px;background:#196453;color:white;padding:9px 15px;cursor:pointer}button{float:right}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:9px 12px;border-bottom:1px solid #ddd;text-align:right}th:first-child,td:first-child{text-align:left}th{background:#e9f2ed;white-space:normal;min-width:80px;max-width:170px;vertical-align:middle}tfoot{font-weight:bold}summary{cursor:pointer;font-weight:bold}.cards{display:grid;grid-template-columns:repeat(var(--card-columns,5),minmax(0,1fr));gap:10px}.cards div{background:#e9f2ed;padding:12px;border-radius:8px}.cards strong{display:block;font-size:28px}small{color:#465e58}button.metric,button.count{float:none;color:#175d50;font:inherit}.metric{background:#e9f2ed;text-align:left;min-width:0;min-height:106px;padding:14px 12px}.metric span{display:block;min-height:48px}.count{background:transparent;text-decoration:underline;text-underline-offset:3px;min-width:40px}.metric:hover,.count:hover{background:#d4ece4}dialog{width:min(42rem,90vw);max-height:78vh;overflow:auto;border:0;border-radius:12px;padding:22px;color:#233e38}dialog::backdrop{background:#123a3266}dialog h2{padding-right:60px}dialog ol{columns:2;line-height:1.9}dialog li{break-inside:avoid}.version{display:inline-block;margin:12px 0 0;padding:6px 12px;border:1px solid #a4c8ba;border-radius:6px;background:#e9f2ed;color:#175d50;font-size:15px;font-weight:700}</style>
-<main><header><h1>居服每月會議統計</h1><small>雲林居服｜BA 各碼別・GA09・SC09</small><p class="version" aria-label="網站版本">版本 v2026.12.08.3　｜　更新日期 2026/12/08</p></header><section class="upload" id="drop"><button id="clear">清除</button><label for="files">拖入同月份的兩份全家寶報表</label>06-08 個案清冊、15-03 月服務明細表<br><input type="file" id="files" multiple accept=".xlsm,.xlsx"><div id="msg" role="status">可一次或分次選取。檔案只在本機瀏覽器處理。</div></section><div id="out"></div></main>
+<main><header><h1>居服每月會議統計</h1><small>雲林居服｜BA 各碼別・GA09・SC09</small><p class="version" aria-label="網站版本">版本 v2026.12.08.4　｜　更新日期 2026/12/08</p></header><section class="upload" id="drop"><button id="clear">清除</button><label for="files">拖入同月份的兩份全家寶報表</label>06-08 個案清冊、15-03 月服務明細表<br><input type="file" id="files" multiple accept=".xlsm,.xlsx"><div id="msg" role="status">可一次或分次選取。檔案只在本機瀏覽器處理。</div></section><div id="out"></div></main>
 <script src="../../excel-checker/assets/jszip.min.js"></script><script>
 'use strict';
 const el=id=>document.getElementById(id);
@@ -30,21 +30,21 @@ function services(sheets){
  const keys=group.map(r=>(r.B||'').trim().toUpperCase()).filter(v=>/^[A-Z]\d{9}$/.test(v));
  if(keys.length!==1)throw Error('有服務紀錄無法辨識個案，請核對服務明細');ids.add(keys[0]);if(group.some(r=>/^BA\d+[A-Za-z0-9-]*$/.test((r.D||'').trim())&&Number(r.G)>0))ba.add(keys[0]);if(group.some(r=>(r.D||'').trim()==='GA09'&&Number(r.G)>0))respite.add(keys[0]);if(group.some(r=>(r.D||'').trim()==='SC09'&&Number(r.G)>0))shortCare.add(keys[0]);if(group[0].B)names.set(keys[0],group[0].B);}}
  for(const r of rows){if(r.C==='1'){flush();group=[]}if(group.length||r.C==='1')group.push(r)}flush();
- }for(const id of ba){respite.delete(id);shortCare.delete(id)}return {month,ids,names,respite,shortCare};
+ }return {month,ids,names,respite,shortCare,ba};
 }
 function calculate(c,s){
  if(Math.floor(c.a/100)!==s.month)throw Error('兩份檔案月份不同，請清除後重新選取同月份檔案');
  const people=new Map();
  for(const r of c.cases){if(!people.has(r.id))people.set(r.id,[]);people.get(r.id).push(r)}
  const groups=new Map(),total=Array.from({length:10},()=>[]);
- function add(town,name,flags){
+ function add(town,name,flags,id){
   if(!groups.has(town))groups.set(town,Array.from({length:10},()=>[]));
-  flags.forEach((included,i)=>{if(included){const person={town,name};groups.get(town)[i].push(person);total[i].push(person)}});
+  flags.forEach((included,i)=>{if(included){const person={town,name,hasBA:s.ba.has(id)};groups.get(town)[i].push(person);total[i].push(person)}});
  }
  for(const [id,rows] of people){rows.sort((x,y)=>y.start-x.start);const active=rows.find(r=>r.start<=c.b&&r.end>c.b),ref=active||rows.find(r=>r.start<=c.b)||rows[0],srv=s.ids.has(id);
- add(ref.town,ref.name,[active,srv,rows.some(r=>r.start>=c.a&&r.start<=c.b),rows.some(r=>r.end>=c.a&&r.end<=c.b),active&&!srv,active&&active.living==='獨居',active&&active.dementia,active&&active.living==='獨居'&&active.birth&&Math.floor(c.b/10000)-Math.floor(active.birth/10000)-(c.b%10000<active.birth%10000?1:0)>=65,s.respite.has(id),s.shortCare.has(id)]);
+ add(ref.town,ref.name,[active,srv,rows.some(r=>r.start>=c.a&&r.start<=c.b),rows.some(r=>r.end>=c.a&&r.end<=c.b),active&&!srv,active&&active.living==='獨居',active&&active.dementia,active&&active.living==='獨居'&&active.birth&&Math.floor(c.b/10000)-Math.floor(active.birth/10000)-(c.b%10000<active.birth%10000?1:0)>=65,s.respite.has(id),s.shortCare.has(id)],id);
  }
- for(const id of s.ids)if(!people.has(id))add('服務有紀錄、清冊未配對',s.names.get(id)||'服務明細未填姓名',[false,true,false,false,false,false,false,false,s.respite.has(id),s.shortCare.has(id)]);
+ for(const id of s.ids)if(!people.has(id)){currentId=id;add('服務有紀錄、清冊未配對',s.names.get(id)||'服務明細未填姓名',[false,true,false,false,false,false,false,false,s.respite.has(id),s.shortCare.has(id)]);}
  return {groups,total,missing:total[4].map(p=>[p.town,p.name])};
 }
 async function parse(file){
@@ -58,17 +58,18 @@ async function parse(file){
  return names[0]==='資料表'?['c',roster(tables[0])]:['s',services(tables)];
 }
 function node(t,v){const n=document.createElement(t);n.textContent=v;return n}
-function show(c,s){const {groups,total,missing}=calculate(c,s),out=el('out'),sec=node('section',''),labels=['月底在案','當月服務','當月新案（起服）','當月結案','在案未服務','月底在案獨居','月底在案失智（病史登錄）','月底在案獨老（65歲以上獨居）','當月純喘息（GA09、無BA）','當月純短照（SC09、無BA）'];sec.append(node('h2',Math.floor(s.month/100)+' 年 '+s.month%100+' 月'));const cards=node('div','');cards.className='cards';const dialog=node('dialog','');
+function show(c,s){const {groups,total,missing}=calculate(c,s),out=el('out'),sec=node('section',''),labels=['月底在案','當月服務','當月新案（起服）','當月結案','在案未服務','月底在案獨居','月底在案失智（病史登錄）','月底在案獨老（65歲以上獨居）','當月喘息（GA09）','當月短照（SC09）'];sec.append(node('h2',Math.floor(s.month/100)+' 年 '+s.month%100+' 月'));const cards=node('div','');cards.className='cards';const dialog=node('dialog','');
  const title=node('h2','');title.id='names-title';dialog.setAttribute('aria-labelledby',title.id);
  const close=node('button','關閉');close.type='button';close.onclick=()=>dialog.close();
  const list=node('div','');dialog.append(close,title,list);
- function countButton(scope,label,people,card=false){
+ function countButton(scope,label,people,card=false,serviceType=null){
   const button=node('button','');button.type='button';button.className=card?'metric':'count';
   button.setAttribute('aria-haspopup','dialog');
   button.setAttribute('aria-label',scope+' '+label+' '+people.length+' 人，查看名單');
   if(card)button.append(node('span',label),node('strong',people.length+' 人'));else button.textContent=people.length;
   button.onclick=()=>{
    title.textContent=scope+'｜'+label+'（'+people.length+' 人）';list.replaceChildren();
+   function appendPeople(people){
    const towns=new Map();
    for(const p of people){if(!towns.has(p.town))towns.set(p.town,[]);towns.get(p.town).push(p.name)}
    for(const [town,names] of [...towns].sort(([a],[b])=>a.localeCompare(b,'zh-Hant'))){
@@ -76,6 +77,9 @@ function show(c,s){const {groups,total,missing}=calculate(c,s),out=el('out'),sec
     for(const name of names.sort((a,b)=>a.localeCompare(b,'zh-Hant')))ol.append(node('li',name));list.append(ol);
    }
    if(!people.length)list.append(node('p','本月此項目沒有符合條件的個案。'));
+
+   }
+   if(serviceType){const pure=people.filter(p=>!p.hasBA),withBA=people.filter(p=>p.hasBA);list.append(node('h3','純'+serviceType+'（當月無 BA）｜'+pure.length+' 人'));appendPeople(pure);list.append(node('h3',serviceType+'＋BA 服務｜'+withBA.length+' 人'));appendPeople(withBA)}else appendPeople(people);
    dialog.showModal();dialog.scrollTop=0;
   };return button;
  }
@@ -95,7 +99,7 @@ function show(c,s){const {groups,total,missing}=calculate(c,s),out=el('out'),sec
  }
  appendTable(sec,[0,1,2,3,4,8,9]);appendTable(careSection,[5,7,6]);
  sec.append(node('small','依個人去重。新案採服務起始日，結案採結案日期。當月曾服務後結案者仍列入服務人數。'));
- const det=node('details','');det.append(node('summary','在案未服務名單（'+missing.length+' 人）'));for(const town of [...new Set(missing.map(r=>r[0]))].sort())det.append(node('p',town+'　'+missing.filter(r=>r[0]===town).map(r=>r[1]).join('、')));const serviceSection=node('section','');serviceSection.append(node('h2','純喘息與純短照服務人數'));const serviceCards=node('div','');serviceCards.className='cards';serviceCards.style.setProperty('--card-columns','2');for(const i of [8,9])serviceCards.append(countButton('全區',labels[i],total[i],true));serviceSection.append(serviceCards,node('small','純喘息為當月有 GA09、純短照為當月有 SC09，且整月沒有 BA 實際服務。各碼別以實際服務次數大於 0 判定；同時使用 GA09 與 SC09 且沒有 BA 者，會分別計入兩項。'));out.replaceChildren(sec,careSection,serviceSection,det,dialog)}
+ const det=node('details','');det.append(node('summary','在案未服務名單（'+missing.length+' 人）'));for(const town of [...new Set(missing.map(r=>r[0]))].sort())det.append(node('p',town+'　'+missing.filter(r=>r[0]===town).map(r=>r[1]).join('、')));const serviceSection=node('section','');serviceSection.append(node('h2','喘息與短照服務人數'));const serviceCards=node('div','');serviceCards.className='cards';serviceCards.style.setProperty('--card-columns','2');for(const i of [8,9])serviceCards.append(countButton('全區',labels[i],total[i],true,i===8?'喘息':'短照'));serviceSection.append(serviceCards,node('small','以當月實際服務次數大於 0 計算。點選人數可查看「純喘息／純短照（當月無 BA）」及「同月有 BA 服務」的人數與姓名；同時使用 GA09 與 SC09 者分別列入兩項。'));out.replaceChildren(sec,careSection,serviceSection,det,dialog)}
 let data={},seq=0;async function intake(list){const token=++seq;el('out').replaceChildren();el('msg').textContent='正在讀取報表…';try{const next={...data};for(const f of list){const [k,v]=await parse(f);next[k]=v}if(token!==seq)return;if(next.c&&next.s)show(next.c,next.s);data=next;el('msg').textContent=data.c&&data.s?'已完成比對。':data.c?'已讀取個案清冊，請加入月服務明細表。':'已讀取月服務明細表，請加入個案清冊。'}catch(e){if(token===seq){data={};el('msg').textContent=e.message+'。請重新選取兩份檔案。'}}}
 el('files').onchange=e=>{if(e.target.files.length)intake([...e.target.files]);e.target.value=''};el('clear').onclick=()=>{seq++;data={};el('out').replaceChildren();el('msg').textContent='已清除，請放入兩份報表。'};el('drop').ondragover=e=>{e.preventDefault();el('drop').classList.add('hover')};el('drop').ondragleave=()=>el('drop').classList.remove('hover');el('drop').ondrop=e=>{e.preventDefault();el('drop').classList.remove('hover');intake([...e.dataTransfer.files])};
 </script></html>
