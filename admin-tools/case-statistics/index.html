@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>居服每月會議統計</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#f6f5ef;color:#233e38;font:16px/1.6 system-ui,sans-serif}main{width:100%;max-width:1920px;min-width:1280px;margin:auto;padding:32px 24px}h1{font-size:clamp(28px,4vw,44px);margin:0}h2{font-size:22px}header{border-bottom:3px solid #197565;padding-bottom:16px}label{display:block;font-weight:700}section,details{background:white;border:1px solid #d7dfd8;border-radius:12px;padding:20px;margin:18px 0}.upload{border:2px dashed #629789}.hover{background:#e2f2ec}input{max-width:100%;margin:12px 0}button,input::file-selector-button{border:0;border-radius:6px;background:#196453;color:white;padding:9px 15px;cursor:pointer}button{float:right}.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}td,th{padding:9px 12px;border-bottom:1px solid #ddd;text-align:right}th:first-child,td:first-child{text-align:left}th{background:#e9f2ed;white-space:normal;min-width:80px;max-width:170px;vertical-align:middle}tfoot{font-weight:bold}summary{cursor:pointer;font-weight:bold}.cards{display:grid;grid-template-columns:repeat(var(--card-columns,5),minmax(0,1fr));gap:10px}.cards div{background:#e9f2ed;padding:12px;border-radius:8px}.cards strong{display:block;font-size:28px}small{color:#465e58}button.metric,button.count{float:none;color:#175d50;font:inherit}.metric{background:#e9f2ed;text-align:left;min-width:0;min-height:106px;padding:14px 12px}.metric span{display:block;min-height:48px}.count{background:transparent;text-decoration:underline;text-underline-offset:3px;min-width:40px}.metric:hover,.count:hover{background:#d4ece4}dialog{width:min(42rem,90vw);max-height:78vh;overflow:auto;border:0;border-radius:12px;padding:22px;color:#233e38}dialog::backdrop{background:#123a3266}dialog h2{padding-right:60px}dialog ol{columns:2;line-height:1.9}dialog li{break-inside:avoid}.version{display:inline-block;margin:12px 0 0;padding:6px 12px;border:1px solid #a4c8ba;border-radius:6px;background:#e9f2ed;color:#175d50;font-size:15px;font-weight:700}h1{font-size:38px;font-weight:750;line-height:1.25}h2{font-size:24px;font-weight:700;line-height:1.4;margin:0 0 20px}th{font-size:14px;font-weight:650}td{font-size:16px}small,#msg{font-size:13px;line-height:1.6}header small{display:block;margin-top:8px}.version{font-size:13px;font-weight:500}.metric span{font-size:14px;font-weight:500;line-height:1.5;color:#476b60}.cards strong{font-size:32px;font-weight:750;line-height:1.3}dialog h2{font-size:25px;line-height:1.45;padding-bottom:16px;border-bottom:1px solid #d7dfd8}dialog h3{font-size:18px;font-weight:700;line-height:1.5;margin:22px 0 8px;color:#175d50}dialog ol{font-size:16px;font-weight:400;margin:8px 0 20px;padding-left:26px}dialog li{padding:3px 8px;color:#334c45}dialog p{font-size:15px}dialog .service-choice{display:flex!important;align-items:center;justify-content:space-between;gap:24px;padding:18px 20px}dialog .service-choice span{font-size:16px;font-weight:600;min-height:0}dialog .service-choice strong{font-size:30px;line-height:1.3;font-weight:750;white-space:nowrap}dialog>button,dialog .count{font-size:14px}.cards .service-count-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0;border-radius:0;background:transparent}.service-count-line strong{flex-shrink:0}.metric .service-breakdown{display:flex;flex-direction:column;gap:2px;line-height:1.4;text-align:right}.metric .service-breakdown span{min-height:0;font-size:14px;font-weight:500;color:#476b60;white-space:nowrap}.cards .service-breakdown{padding:0;background:transparent}.service-breakdown button.count{display:block;padding:0 2px;min-width:0;font-size:14px;line-height:1.4;text-align:right;white-space:nowrap}.service-total{padding:0!important;text-align:left}.service-total strong{font-size:32px}.service-card>span{display:block;font-size:14px;font-weight:500;min-height:48px;color:#476b60}.claim-options{border:0;padding:0;margin:0;display:flex;gap:28px;align-items:center}.claim-options legend{font-weight:700;margin-bottom:12px}.claim-options label{display:flex;gap:8px;align-items:center;font-size:16px}.claim-options input{accent-color:#196453}</style>
-<main><header><h1>居服每月會議統計</h1><small>雲林居服｜BA 各碼別・GA09・SC09・ZA 自費服務</small><p class="version" aria-label="網站版本">版本 v2026.12.08.12　｜　更新日期 2026/12/08</p></header><section class="upload" id="drop"><button id="clear">清除</button><label for="files">拖入同月份的個案、服務與核銷報表</label>人數統計：06-08 個案清冊、15-03 月服務明細表<br>費用統計：BA、GA、SC 核銷清冊及各自的 A 碼清冊，共六份。<br>自費及純自費費用使用月服務明細表計算。<br><input type="file" id="files" multiple accept=".xlsm,.xlsx"><div id="msg" role="status">可一次或分次選取。檔案只在本機瀏覽器處理。</div></section><section aria-label="核銷統計設定"><fieldset class="claim-options"><legend>本次納入核銷</legend><label><input type="checkbox" data-claim="BA" checked> BA 居家服務</label><label><input type="checkbox" data-claim="GA" checked> GA09 居家喘息</label><label><input type="checkbox" data-claim="SC" checked> SC09 短照</label></fieldset><small>取消勾選只影響核銷費用；當月實際服務人數仍依服務明細計算。已提供的清冊會先統計，缺少資料的項目標示未提供。</small></section><div id="out"></div></main>
+<main><header><h1>居服每月會議統計</h1><small>雲林居服｜BA 各碼別・GA09・SC09・ZA 自費服務</small><p class="version" aria-label="網站版本">版本 v2026.12.08.13　｜　更新日期 2026/12/08</p></header><section class="upload" id="drop"><button id="clear">清除</button><label for="files">拖入同月份的個案、服務與核銷報表</label>人數統計：06-08 個案清冊、15-03 月服務明細表<br>費用統計：BA、GA、SC 核銷清冊及各自的 A 碼清冊，共六份。<br>自費及純自費費用使用月服務明細表計算。<br><input type="file" id="files" multiple accept=".xlsm,.xlsx"><div id="msg" role="status">可一次或分次選取。檔案只在本機瀏覽器處理。</div></section><section aria-label="核銷統計設定"><fieldset class="claim-options"><legend>本次納入核銷</legend><label><input type="checkbox" data-claim="BA" checked> BA 居家服務</label><label><input type="checkbox" data-claim="GA" checked> GA09 居家喘息</label><label><input type="checkbox" data-claim="SC" checked> SC09 短照</label></fieldset><small>取消勾選只影響核銷費用；當月實際服務人數仍依服務明細計算。已提供的清冊會先統計，缺少資料的項目標示未提供。</small></section><div id="out"></div></main>
 <script src="../../excel-checker/assets/jszip.min.js"></script><script>
 'use strict';
 const el=id=>document.getElementById(id);
@@ -19,19 +19,32 @@ function roster(rows){
  return {a,b,cases};
 }
 function services(sheets,priceRows=[]){
- const ids=new Set(),names=new Map(),respite=new Set(),shortCare=new Set(),ba=new Set(),ga=new Set(),sc=new Set(),selfPay=new Set();let month;
+ const ids=new Set(),names=new Map(),respite=new Set(),shortCare=new Set(),ba=new Set(),ga=new Set(),sc=new Set(),selfPay=new Set(),staff=new Set();let month;
  for(const rows of sheets){
   const head=rows.slice(0,5).find(r=>/^\d{4}$/.test(r.C)&&/^\d{1,2}$/.test(r.E));
   if(!head)throw Error('服務明細缺少服務年月');
   const ym=Number(head.C)*100+Number(head.E);
   if(month&&month!==ym)throw Error('服務明細工作表月份不同');month=ym;
-  let group=[];
+  const dayHeader=rows.find(r=>r.H==='1'&&r.I==='2');
+ const lastDay=new Date(Number(head.C),Number(head.E),0).getDate();
+ const dayColumns=dayHeader?Object.keys(dayHeader).filter(k=>/^\d+$/.test(dayHeader[k])&&Number(dayHeader[k])>=1&&Number(dayHeader[k])<=lastDay):[];
+ let group=[];
   function flush(){
    const codes=group.filter(r=>Number(r.G)>0).map(r=>(r.D||'').trim());
    if(!codes.some(code=>/^(BA|GA|SC|ZA)\d/.test(code)))return;
    const keys=group.map(r=>(r.B||'').trim().toUpperCase()).filter(v=>/^[A-Z]\d{9}$/.test(v));
    if(keys.length!==1)throw Error('有服務紀錄無法辨識個案，請核對服務明細');
    const id=keys[0];
+   const servedDays=new Set();
+   for(const r of group){
+    if(!/^BA\d+[A-Za-z0-9-]*$|^(GA09|SC09)$|^ZA\d/i.test((r.D||'').trim()))continue;
+    for(const col of dayColumns)if(Number(r[col])>0)servedDays.add(col);
+   }
+   for(const r of group)if((r.E||'').trim()==='居服員'){
+    for(const col of servedDays)for(const name of String(r[col]||'').split(/[\n、,，/／;；]+/)){
+     const clean=name.trim();if(clean&&clean!=='0'&&clean!=='無資料')staff.add(clean);
+    }
+   }
    if(codes.some(code=>/^BA\d+[A-Za-z0-9-]*$/.test(code)))ba.add(id);
    if(codes.some(code=>/^GA\d/.test(code)))ga.add(id);
    if(codes.some(code=>/^SC\d/.test(code)))sc.add(id);
@@ -44,7 +57,7 @@ function services(sheets,priceRows=[]){
   for(const r of rows){if(r.C==='1'){flush();group=[]}if(group.length||r.C==='1')group.push(r)}flush();
  }
  const charges=monthlyCharges(sheets[0],priceRows,month);
- return {month,ids,names,respite,shortCare,ba,ga,sc,selfPay,charges};
+ return {month,ids,names,respite,shortCare,ba,ga,sc,selfPay,charges,staff:[...staff].sort((a,b)=>a.localeCompare(b,'zh-Hant'))};
 }
 
 function monthlyCharges(rows,prices,month){
@@ -171,18 +184,29 @@ function showClaims(data){
  ['P｜短照 SC 碼（SC09）',v.SC],['Q｜短照 A 碼',v.SCA],
  ['R｜喘息申報金額',plus(v.GA,v.GAA)],
  ['S｜總申報金額',plus(v.BA,v.BAA,v.GA,v.GAA,v.SC,v.SCA)],
- ['T｜自費合計',selfPay?.all]
+ ['T｜自費合計',selfPay?.all],['U｜當月實際服務員',data.s?.staff?.length]
  ];
- const table=node('table',''),head=table.createTHead().insertRow();for(const t of ['月報欄位','金額（元）'])head.append(node('th',t));
+ const table=node('table',''),head=table.createTHead().insertRow();for(const t of ['月報欄位','金額（元）／人數'])head.append(node('th',t));
  const fieldCategories=['BA','BA','BA','GA','GA','SC','SC','GA',null,null];
  const body=table.createTBody();amounts.forEach(([label,amount],i)=>{
   const row=body.insertRow(),excluded=fieldCategories[i]&&!selected.has(fieldCategories[i]);
   const incomplete=(i===2&&[v.BA,v.BAA].some(x=>typeof x!=='number'))||(i===7&&[v.GA,v.GAA].some(x=>typeof x!=='number'))||(i===8&&[v.BA,v.BAA,v.GA,v.GAA,v.SC,v.SCA].some(x=>typeof x!=='number'));
   row.insertCell().textContent=label+(incomplete?'（已提供合計）':'');
-  row.insertCell().textContent=excluded?'未納入':typeof amount==='number'?amount.toLocaleString('zh-TW'):'未提供／待核對';
+  const cell=row.insertCell();
+  cell.textContent=excluded?'未納入':typeof amount==='number'?amount.toLocaleString('zh-TW'):'未提供／待核對';
+  if(label.startsWith('U｜')&&data.s?.staff){
+   const button=node('button',data.s.staff.length+' 人');button.type='button';button.className='count';button.setAttribute('aria-haspopup','dialog');
+   button.onclick=()=>{
+    const dialog=node('dialog',''),heading=node('h2','當月實際服務員（'+data.s.staff.length+' 人）'),close=node('button','關閉'),list=node('ol','');
+    close.type='button';close.onclick=()=>dialog.close();heading.id='staff-list-title';dialog.setAttribute('aria-labelledby',heading.id);
+    for(const name of data.s.staff)list.append(node('li',name));
+    dialog.append(close,heading,list);if(!data.s.staff.length)dialog.append(node('p','本月沒有符合條件的服務員。'));
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});section.append(dialog);dialog.showModal();
+   };cell.replaceChildren(button);
+  }
  });
  if(!selfPay)section.append(node('p','自費費用待加入：15-03 月服務明細表，需包含服務項目與長照服務項目設定的當月有效單價。'));
- section.append(table,node('small','B、G、SC 採清冊「實際補助金額」，A 碼採「小計」。喘息只納入 GA09，喘息 A 碼依個案與服務日期配對排除日照。R 為 G 碼＋喘息 A 碼；S 為居服、喘息、短照補助總額。T 自費合計包含自費碼及 BA 超出核定次數的費用。自費費用取自月服務明細表，以服務項目設定的當月標準單價計算。U 服務員尚未納入。'));
+ section.append(table,node('small','B、G、SC 採清冊「實際補助金額」，A 碼採「小計」。喘息只納入 GA09，喘息 A 碼依個案與服務日期配對排除日照。R 為 G 碼＋喘息 A 碼；S 為居服、喘息、短照補助總額。T 自費合計包含自費碼及 BA 超出核定次數的費用。自費費用取自月服務明細表，以服務項目設定的當月標準單價計算。U 依月服務明細的實際服務日期及「居服員」欄計算，跨個案、日期與碼別按姓名去重；點選人數可查看姓名。'));
  for(const warning of new Set(r.warnings))section.append(node('p',warning));
  el('claim-results')?.remove();el('out').append(section);
 }
