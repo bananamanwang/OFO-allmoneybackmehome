@@ -540,7 +540,7 @@ body .ofo-brand-link:hover{text-decoration:underline}
         <h1>財團法人老五老基金會-工時計算</h1>
         <p>選擇整月份或四週工時週期，填入各項工時後即可自動分類與計算。</p>
     <div class="hero-meta">
-            <span>最新修訂日期：2026.12.03</span><span>正式版</span>
+            <span>最新修訂日期：2026.12.15</span><span>正式版</span>
             <span>製作人：王瑄葆</span>
         </div></div>
 </header>
@@ -577,13 +577,13 @@ body .ofo-brand-link:hover{text-decoration:underline}
         </div>
         <div class="input-group">
             <label for="requiredHours">應上工時（工作日 × 8小時）</label>
-            <input type="number" id="requiredHours" min="0" max="20000" step="0.01" value="0" oninput="handleRequiredHoursInput()">
+            <input inputmode="decimal" type="number" id="requiredHours" min="0" max="20000" step="0.01" value="0" oninput="handleRequiredHoursInput()">
             <span id="workdaySummary" class="field-help"></span>
             <span class="field-help unit-warning">如有颱風天，請手動扣除 1 個應上工作日（8 小時）</span>
         </div>
         <div class="input-group">
             <label for="groupSupHours">團督時數 (小時)</label>
-            <input type="number" id="groupSupHours" placeholder="0" min="0" max="744" step="0.01" oninput="validateNumber(this); calculateHours()">
+            <input inputmode="decimal" type="number" id="groupSupHours" placeholder="0" min="0" max="744" step="0.01" oninput="validateNumber(this); calculateHours()">
         </div>
         <div class="input-group">
             <label for="weekdayMin">全家寶總時數 (分鐘)</label>
@@ -595,7 +595,7 @@ body .ofo-brand-link:hover{text-decoration:underline}
         </div>
         <div class="input-group">
             <label for="daycareHours">日照時數 <span class="unit-warning">（小時）</span></label>
-            <input type="number" id="daycareHours" placeholder="0" min="0" max="744" step="0.01" oninput="validateNumber(this); calculateHours()">
+            <input inputmode="decimal" type="number" id="daycareHours" placeholder="0" min="0" max="744" step="0.01" oninput="validateNumber(this); calculateHours()">
         </div>
     </div>
 
@@ -966,13 +966,11 @@ body .ofo-brand-link:hover{text-decoration:underline}
         const min = input.min === '' ? null : Number(input.min);
         const max = input.max === '' ? null : Number(input.max);
 
-        if (!Number.isFinite(value)) {
-            input.value = '';
-            return;
-        }
+        // Do not rewrite valid input while the user is typing a decimal point.
+        if (input.validity?.badInput || !Number.isFinite(value)) return;
         if (min !== null && value < min) value = min;
         if (max !== null && value > max) value = max;
-        input.value = value;
+        if (value !== Number(input.value)) input.value = String(value);
     }
 
     function getVal(id) {
