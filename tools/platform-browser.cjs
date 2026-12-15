@@ -15,6 +15,12 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  assert(accepted,'exit confirmed');assert(await life.evaluate(()=>sessionStorage.getItem('ofo:temp:exit-test')===null&&localStorage.getItem('ofo:exit-test-persistent')==='keep'&&!OFOShared.isDirty()),'confirmed departure clears temp only');
  await life.evaluate(()=>localStorage.removeItem('ofo:exit-test-persistent'));await life.close();console.log('PASS: exit confirmation, cancel preserves work, confirm clears temp, persistent settings preserved, no update banner.');
 
+ // Decimal typing: real keyboard entry, not just programmatic filling.
+ for(const [url,ids,reader] of [['index.html',['requiredHours','groupSupHours','daycareHours'],'getVal'],['excel-checker/',['requiredHours','supervisionHours','daycareHours'],'numberValue']]){
+  const salary=await browser.newPage();await salary.goto(base+url,{waitUntil:'domcontentloaded'});await salary.waitForFunction(()=>window.OFOShared);
+  for(const id of ids){const field=salary.locator('#'+id);for(const value of ['11.5','0.5','2.25']){await field.fill('');await field.pressSequentially(value);assert.equal(await field.inputValue(),value,url+' '+id+' typed decimal');await field.press('Tab');assert.equal(await salary.evaluate(({id,reader})=>window[reader](id),{id,reader}),Number(value),url+' '+id+' calculated decimal');}}
+  await salary.close();console.log('PASS: decimal keyboard entry and numeric calculation '+url);
+ }
  // Newcase: test the actual DOCX templates and both PDF contract variants with synthetic data.
  const intake=await browser.newPage();await intake.goto(base+'admin-tools/newcase/');await intake.waitForFunction(()=>window.IntakeDocuments&&window.OFOShared);
  await intake.locator('[data-action="demo"]').click();await intake.locator('[data-path="district"]').waitFor();
