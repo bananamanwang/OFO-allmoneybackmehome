@@ -41,3 +41,17 @@ body>header.ofo-shared-hero .ofo-title-row{align-items:center}
 @media(max-width:640px){body>.ofo-brand.ofo-shared-brand{min-height:0}body>.ofo-shared-nav{min-height:0}body>header.ofo-shared-hero,body:has(#home:not([hidden]))>header.ofo-shared-hero{padding:20px 16px 22px}body>header.ofo-shared-hero h1{font-size:24px}body>header.ofo-shared-hero p:not(.eyebrow){font-size:14px}}
 }
 @media print{body:has(#page-title)>header.ofo-shared-hero{display:none!important}}
+.ofo-help,.ofo-transfer,.ofo-tools{font:15px/1.65 system-ui,sans-serif;color:#254f48;max-width:1350px;margin:10px auto;padding:8px 16px;background:#f1f7f4;border-left:4px solid #33766b;border-radius:6px;overflow-wrap:anywhere}
+.ofo-help summary{cursor:pointer;font-weight:650}.ofo-transfer:empty{display:none}.ofo-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;grid-column:1/-1}
+.ofo-tools select,.ofo-tools button,.ofo-up{width:auto;min-height:36px;padding:6px 12px;border-radius:8px;border:1px solid #36786d;font:inherit}
+.ofo-tools button,.ofo-up{background:#236458;color:white;cursor:pointer}.ofo-up{position:fixed;bottom:15px;right:16px;z-index:400}.ofo-up[hidden]{display:none}
+.ofo-hours,.ofo-minutes{display:block;font:600 13px/1.6 system-ui;color:#136159}.ofo-minutes{color:#974312}
+@media print{.ofo-help,.ofo-transfer,.ofo-up,.ofo-tools{display:none!important}}
+.diff-card.addClient,.diff-card.addService{border-left:5px solid #227457}
+.diff-card.removeClient,.diff-card.removeService{border-left:5px solid #b63540}
+.diff-card.planned,.diff-card.serviceData,.diff-card.metadata{border-left:5px solid #ca8000}
+.paired-import label.diff-card{display:block;padding:10px;margin:8px auto}
+.ofo-session{display:flex;justify-content:flex-end;max-width:1350px;margin:8px auto;padding:0 12px}
+.ofo-session button{color:#942733;background:white;border:1px solid #d7a7a8;font:600 14px system-ui;padding:6px 12px;border-radius:7px;width:auto;cursor:pointer}
+@media print{.ofo-session{display:none!important}}
+@media(min-width:1500px){.ofo-help,.ofo-session,.ofo-transfer{max-width:1440px}}

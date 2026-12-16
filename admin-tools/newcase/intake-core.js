@@ -10,7 +10,7 @@ function text(node){if(!node)return '';const copy=node.cloneNode(true);for(const
 function cells(scope){const rows=[];if(!scope)return rows;for(const tr of scope.querySelectorAll('tr')){const cc=[...tr.children].filter(x=>x.tagName==='TH'||x.tagName==='TD');for(let i=0;i<cc.length-1;i++)if(cc[i].tagName==='TH'&&cc[i+1].tagName==='TD')rows.push([text(cc[i]).replace(/[＊※]/g,'').trim(),text(cc[i+1]),cc[i+1]]);}return rows;}
 function lookup(scope,label,exact=false){const row=cells(scope).find(([k])=>exact?k===label:k.startsWith(label));return row?row[1]:'';}
 function selectedLabels(scope,label){const row=cells(scope).find(([k])=>k.startsWith(label));if(!row)return [];return [...row[2].querySelectorAll('label')].filter(l=>l.querySelector('img[data-source-img*="checkbox_checked"],img[data-source-img*="radio_checked"],input[checked]')).map(l=>stripCode(text(l)));}
-function dateToISO(v){const m=String(v||'').match(/(\d{2,4})[\/-](\d{1,2})[\/-](\d{1,2})/);if(!m)return '';let y=+m[1];if(y<1911)y+=1911;const iso=`${y}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;const d=new Date(iso+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===iso?iso:'';}
+function dateToISO(v){const m=String(v||'').normalize('NFKC').replace(/[年月.]/g,'/').match(/(\d{2,4})[\/-](\d{1,2})[\/-](\d{1,2})/);if(!m)return '';let y=+m[1];if(y<1911)y+=1911;const iso=`${y}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;const d=new Date(iso+'T12:00:00Z');return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===iso?iso:'';}
 function rocDot(v){const iso=dateToISO(v);if(!iso)return '';const [y,m,d]=iso.split('-');return `${String(+y-1911).padStart(3,'0')}.${m}.${d}`;}
 function roc(v){if(!v)return '';const iso=dateToISO(v);if(!iso)return '';const [y,m,d]=iso.split('-');return `${+y-1911}年${+m}月${+d}日`;}
 function parse(html,fileName=''){if(html.length>6e6)throw new Error('照會檔過大，請使用系統下載的 HTML 檔。');
@@ -70,10 +70,10 @@ function medicalHistory(s){
   const sentences=source.split(/[。；;\n]/);
   for(const sentence of sentences){
    // Restrict extraction to the client's explicit history, not family history or recommendations.
-   const match=sentence.match(/(?:個案|案主|本人)(?:過去|既往|曾|目前)?(?:患有|罹患|有)([^。；]+?)(?:等疾病|病史|，目前|，固定|，定期)/)||sentence.match(/(?:個案|案主|本人)(?:之|的)?(?:過去病史|既往病史|病史)[:：]([^。；]+)/);
+   const match=sentence.match(/(?:個案|案主|本人)(?:過去|既往|曾|目前)?(?:確診為|診斷為|患有|罹患|有)([^。；]+?)(?:等疾病|病史|，目前|，固定|，定期)/)||sentence.match(/(?:個案|案主|本人)(?:之|的)?(?:主要疾病|過去病史|既往病史|病史)[:：]([^。；]+)/);
    if(!match)continue;
    const value=clean(match[1]).replace(/，(?:無|沒有|否認|未患).*$/,'').replace(/^[、，\s]+|[、，\s]+$/g,'');
-   if(!value||/疑似|懷疑|待排除|否認|未患|家族|父親|母親/.test(value))continue;
+   if(!value||/^無|^沒有|疑似|懷疑|待排除|否認|未患|家族|父親|母親/.test(value))continue;
    return value;
   }
  }

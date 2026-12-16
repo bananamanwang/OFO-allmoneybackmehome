@@ -529,7 +529,7 @@ body .ofo-brand-link:hover{text-decoration:underline}
 }
 @media screen and (max-width:640px){body .ofo-brand{align-items:flex-start;flex-direction:column;gap:8px;padding:13px 16px}body .ofo-brand-name{width:100%;flex:auto}body .ofo-brand-name>a{width:320px}body .ofo-official-logo{height:54px;max-width:320px}body .ofo-brand-tag{font-size:14px}}
 @media print{.ofo-brand{display:none!important}}
-</style><link rel="icon" type="image/png" href="admin-tools/newcase/assets/ofo-official-logo.png"><link rel="apple-touch-icon" href="admin-tools/newcase/assets/ofo-official-logo.png"><link rel="stylesheet" href="admin-tools/shared/platform.css?v=20261203-242"></head>
+</style><link rel="icon" type="image/png" href="admin-tools/newcase/assets/ofo-official-logo.png"><link rel="apple-touch-icon" href="admin-tools/newcase/assets/ofo-official-logo.png"><link rel="stylesheet" href="admin-tools/shared/platform.css?v=20261216-300"></head>
 <body><div class="ofo-brand ofo-shared-brand"><div class="ofo-brand-name"><a href="https://www.ofo.org.tw/" target="_blank" rel="noopener" class="ofo-brand-home"><img class="ofo-official-logo" decoding="async" src="admin-tools/newcase/assets/ofo-official-logo.png" alt="財團法人老五老基金會" referrerpolicy="no-referrer"></a></div><div><div class="ofo-brand-tag">越老活越好，<b>OLDYES！</b></div><a class="ofo-brand-link" href="https://www.ofo.org.tw/" rel="noopener" target="_blank">基金會官方網站</a></div></div>
 <nav class="ofo-platform-nav ofo-shared-nav" aria-label="行政工具平台導覽"><a href="admin-tools/" data-ofo-page="home">平台首頁</a><a href="excel-checker/" data-ofo-page="salary" aria-current="page">算薪</a><a href="admin-tools/newcase/" data-ofo-page="newcase">新案</a><a href="admin-tools/#billing" data-ofo-page="billing">收費與收據</a><a href="admin-tools/monthly-report/" data-ofo-page="monthly">月報表製作</a></nav>
 
@@ -540,7 +540,7 @@ body .ofo-brand-link:hover{text-decoration:underline}
         <h1>財團法人老五老基金會-工時計算</h1>
         <p>選擇整月份或四週工時週期，填入各項工時後即可自動分類與計算。</p>
     <div class="hero-meta">
-            <span>最新修訂日期：2026.12.15</span><span>正式版</span>
+            <span>最新修訂日期：2026.12.16</span><span>正式版</span>
             <span>製作人：王瑄葆</span>
         </div></div>
 </header>
@@ -579,7 +579,7 @@ body .ofo-brand-link:hover{text-decoration:underline}
             <label for="requiredHours">應上工時（工作日 × 8小時）</label>
             <input inputmode="decimal" type="number" id="requiredHours" min="0" max="20000" step="0.01" value="0" oninput="handleRequiredHoursInput()">
             <span id="workdaySummary" class="field-help"></span>
-            <span class="field-help unit-warning">如有颱風天，請手動扣除 1 個應上工作日（8 小時）</span>
+            <span class="field-help unit-warning">颱風假可於下方填寫，每天扣 8 小時，請勿重複扣除</span>
         </div>
         <div class="input-group">
             <label for="groupSupHours">團督時數 (小時)</label>
@@ -677,7 +677,7 @@ body .ofo-brand-link:hover{text-decoration:underline}
         </div>
 
         <div class="calculation-note">
-            <strong>計算說明：</strong>期間總工時不含交通＝全家寶＋日照＋團督；週六另依每日工時＋交通拆分為前2小時、第3～8小時及超過8小時；總加班仍會計入交通時間，計算方式為平日加班正數＋週六加班＋國定假日加班。平日加班為負數時不列入總加班。如有颱風天，請手動將應上工時扣除 8 小時。
+            <strong>計算說明：</strong>期間總工時不含交通＝全家寶＋日照＋團督；週六另依每日工時＋交通拆分為前2小時、第3～8小時及超過8小時；總加班仍會計入交通時間，計算方式為平日加班正數＋週六加班＋國定假日加班。平日加班為負數時不列入總加班。颱風假可於下方填寫，每天扣 8 小時，請勿重複扣除。
         </div>
 
         <div id="alertBox" class="alert-box"></div>
@@ -917,6 +917,7 @@ body .ofo-brand-link:hover{text-decoration:underline}
         const requiredInput = document.getElementById('requiredHours');
         requiredInput.value = requiredHours;
         requiredInput.dataset.autoValue = String(requiredHours);
+        window.resetOfoHours?.();
         requiredInput.dataset.workdayCount = String(workdayCount);
         updateRequiredHoursSummary();
 
@@ -1091,6 +1092,7 @@ body .ofo-brand-link:hover{text-decoration:underline}
     function clearFields() {
         if(confirm('確定要清除所有填寫的資料嗎？（應上工時將會保留）')) {
             clearCalculationInputs();
+            document.querySelectorAll(".ofo-hours,.ofo-minutes").forEach(h=>{if(h.id!=="unit-requiredHours")h.textContent=h.classList.contains("ofo-hours")?"小時":"分鐘"});
             calculateHours();
             window.OFOShared?.clearDirty();
         }
@@ -1101,5 +1103,5 @@ body .ofo-brand-link:hover{text-decoration:underline}
     generatePeriodRows();
 </script>
 
-<script src="admin-tools/shared/platform.js?v=20261203-242" data-release="20261203-242" data-page="manual"></script></body>
+<script src="admin-tools/shared/platform.js?v=20261216-300" data-release="20261216-300" data-page="manual"></script></body>
 </html>

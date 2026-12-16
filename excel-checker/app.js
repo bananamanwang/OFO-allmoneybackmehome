@@ -169,6 +169,7 @@ function periodChanged() {
   const days=daysBetween(p.start,p.end);
   const workdays=days.filter(d => d.getUTCDay()>=1 && d.getUTCDay()<=5 && !holidayMap.has(iso(d))).length;
   $("requiredHours").value=(workdays*8).toFixed(2).replace(/\.00$/,'');
+  $("requiredHours").dataset.autoValue=String(workdays*8);window.resetOfoHours?.();
   $("requiredHint").textContent=`自動計算：${workdays} 個工作日 × 8 小時＝${workdays*8} 小時（仍可手動修改）`;
   $("leaveNote").textContent=$("mode").value==='range'
     ? '請假欄依各 Excel 報表表頭總數呈現，不另依所選期間切割。'
@@ -207,6 +208,7 @@ async function loadFiles(fileList) {
   showStatus(`正在解析 ${files.length} 個檔案…`);
   const parsed=[];
   for (const file of files) {
+    showStatus(`正在讀取 ${parsed.length+1} / ${files.length}　${file.name}`);
     try { parsed.push(await parseWorkbook(file)); }
     catch (error) { parsed.push({name:file.name,error:error.message || '無法解析'}); }
     if(loadId!==state.loadId) return;

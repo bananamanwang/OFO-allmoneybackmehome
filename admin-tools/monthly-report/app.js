@@ -30,7 +30,7 @@ function updateWarnings(issues){
 }
 function fit(){for(const id of ['live-preview','final-preview']){const box=$(id);if(box.hidden||!box.clientWidth)continue;const available=box.clientWidth-36;for(const paper of box.querySelectorAll('.paper'))paper.style.zoom=id==='final-preview'&&zoom!=='fit'?String(+zoom/100):String(Math.min(1,Math.max(.15,available/1080)));}}
 function switchMonth(month){if(!C.validMonth(month))throw Error('請選擇有效月份。');state.month=month;pending=null;$('diff-dialog').close();revision++;current().reviewed=false;render();}
-function clearData(){
+function clearData(){resetBatch(true);
  for(const type of ['schedule','report']){stageSerial[type]++;reading[type]=false;staged[type]=null;$(type+'-files').value='';}
  pending=null;state={month:now,report:C.report()};clientId='';view='edit';zoom='fit';revision++;
  $('diff-dialog').close();$('diff-list').replaceChildren();$('diff-source').textContent='';$('diff-summary').textContent='';$('pending-label').textContent='';$('diff-apply').disabled=true;$('print-area').replaceChildren();snapshot=null;snapshotMonth='';issueCursor='';pickerTarget=null;$('service-dialog').close();$('import-panel').open=true;for(const type of ['schedule','report'])$(type+'-details').replaceChildren();$('zoom').value='fit';render();window.OFOShared?.clearDirty();toast('已清除資料，可直接重新匯入兩份新檔案。');
@@ -44,7 +44,7 @@ function openDifferences(){
  renderDifferences();if(!$('diff-dialog').open)$('diff-dialog').showModal();
 }
 function filteredChanges(){return pending?W.visible(pending.comparison.changes,$('diff-search').value,$('diff-filter').value,pending.decisions):[];}
-function renderDifferences(){const p=pending,items=filteredChanges();$('diff-visible-count').textContent='顯示 '+items.length+'／'+p.comparison.changes.length+' 項';$('diff-list').innerHTML=items.length?items.map(x=>'<div class="diff-card"><div><span class="diff-type">'+esc(x.title)+'</span><h3>'+esc(x.name)+'</h3></div><p>'+esc(x.detail)+'</p><div class="diff-options">'+x.choices.map(([v,label])=>'<button data-action="decision" data-id="'+x.id+'" data-value="'+v+'" aria-pressed="'+String(p.decisions[x.id]===v)+'" '+(v==='remove'?'class="danger"':'')+'>'+esc(label)+'</button>').join('')+'</div></div>').join(''):'<p class="empty">目前篩選沒有差異。</p>';updateDecisions();}
+function renderDifferences(){const p=pending,items=filteredChanges();$('diff-visible-count').textContent='顯示 '+items.length+'／'+p.comparison.changes.length+' 項';$('diff-list').innerHTML=items.length?items.map(x=>'<div class="diff-card '+esc(x.kind)+'"><div><span class="diff-type">'+esc(x.title)+'</span><h3>'+esc(x.name)+'</h3></div><p>'+esc(x.detail)+'</p><div class="diff-options">'+x.choices.map(([v,label])=>'<button data-action="decision" data-id="'+x.id+'" data-value="'+v+'" aria-pressed="'+String(p.decisions[x.id]===v)+'" '+(v==='remove'?'class="danger"':'')+'>'+esc(label)+'</button>').join('')+'</div></div>').join(''):'<p class="empty">目前篩選沒有差異。</p>';updateDecisions();}
 function updateDecisions(){const p=pending,left=p.comparison.changes.filter(x=>!p.decisions[x.id]).length;$('pending-label').textContent='尚有 '+left+' 項待決定';$('diff-apply').disabled=left>0;}
 function renderImportDetails(type){const item=staged[type]?.[0],box=$(type+'-details');box.innerHTML=item?'<label for="'+type+'-worker">辨識姓名（可修正）</label><input id="'+type+'-worker" data-source-name="'+type+'" value="'+esc(item.name)+'" autocomplete="off"><span class="field-warning" id="'+type+'-identity-warning" hidden></span><small>姓名來源：'+esc(item.nameSource||'班表姓名標籤')+'<br>來源月份：'+esc(C.labelMonth(item.month))+'｜'+item.clients.length+' 位個案、'+item.clients.reduce((n,c)=>n+c.services.length,0)+' 項服務</small>':'';}
 function focusIssue(issue){if(!issue)return;view='edit';if(issue.clientId)clientId=issue.clientId;render();let el;if(issue.key==='month')el=$('month');else if(!issue.clientId)el=issue.key==='name'?$('worker-name'):document.querySelector('[data-action="client-add"]');else if(issue.key==='services')el=$('editor').querySelector('[data-action="service-add"]');else el=$('fld-'+issue.clientId+'-'+(issue.serviceId||'')+'-'+issue.key);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.focus({preventScroll:true});}issueCursor=[issue.clientId,issue.serviceId,issue.key].join('|');}
@@ -124,6 +124,63 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLower
 window.addEventListener('resize',fit);
 
 $('service-codes').innerHTML=Object.entries(C.catalog).map(([code,name])=>'<option value="'+esc(code)+'">'+esc(name)+'</option>').join('');render();
+// Batch processing uses the same pairing, decisions, issue checks and workbook as the single editor.
+const batch=document.createElement('details');
+batch.className='paired-import';
+batch.innerHTML='<summary>多人批次核對與 ZIP 下載</summary><p>選取同月份班表及對應底稿。批次與單人編輯區分開，需補填資料者請改用單人編輯。</p><label>班表 <input type="file" multiple accept=".xlsx,.xlsm"></label><label>月報表底稿 <input type="file" multiple accept=".xlsx,.xlsm"></label><button type="button">開始批次核對</button><div role="status"></div><section></section>';
+$('import-panel').after(batch);
+const inputs=[...batch.querySelectorAll('input')],batchStatus=batch.querySelector('div'),list=batch.querySelector('section');
+let batchId=0;
+function resetBatch(clear=false){batchId++;list.replaceChildren();batchStatus.textContent='';if(clear)inputs.forEach(i=>i.value='')}
+inputs.forEach(i=>i.onchange=()=>resetBatch());
+batch.querySelector('button').onclick=async()=>{
+ resetBatch();const run=batchId;
+ try{
+ const groups=[[],[]];
+ for(const [i,input] of inputs.entries())for(const file of input.files){
+ if(run!==batchId)return;batchStatus.textContent='讀取 '+file.name;groups[i].push(...await C.read(file));
+ }
+ if(run!==batchId)return;
+ const pairs=C.pairSources(...groups);
+ const save=document.createElement('button');save.textContent='下載已核對的月報表 ZIP';save.disabled=true;
+ const tasks=pairs.map(p=>{
+ const section=document.createElement('details'),summary=document.createElement('summary'),preview=document.createElement('div'),info=document.createElement('p'),check=document.createElement('input'),label=document.createElement('label');
+ check.type='checkbox';label.append(check,' 已核對此份月報表');
+ summary.textContent=p.incoming.name+'　'+p.incoming.month+'　'+p.comparison.changes.length+' 項差異';
+ section.append(summary);list.append(section);const choices={};
+ const task={check,report:null,month:p.incoming.month};
+ for(const change of p.comparison.changes){
+ const l=document.createElement('label'),select=document.createElement('select');
+ l.className='diff-card '+change.kind;l.textContent=change.name+' · '+change.title+'　'+change.detail;
+ select.add(new Option('請選擇',''));for(const [value,text] of change.choices)select.add(new Option(text,value));
+ select.onchange=()=>{choices[change.id]=select.value;refresh();ready()};l.append(select);section.append(l);
+ }
+ section.append(info,preview,label);preview.style.overflow='auto';preview.style.maxHeight='480px';
+ function refresh(){
+ check.checked=false;check.disabled=true;task.report=null;preview.replaceChildren();
+ try{
+ const r=C.apply(p.baseline,p.comparison,choices),issues=C.issues(r,task.month);
+ info.textContent=issues.map(x=>x.message).join('、')||'未發現缺漏';
+ preview.innerHTML=E.paper(r,task.month);task.report=r;check.disabled=issues.some(x=>x.required);
+ }catch(e){info.textContent=e.message}
+ }
+ check.onchange=ready;refresh();return task;
+ });
+ let generating=false;
+ function ready(){if(generating)return;const ok=tasks.filter(t=>t.report&&t.check.checked).length;save.disabled=!ok;batchStatus.textContent='已核對 '+ok+' / '+tasks.length+' 份。僅匯出已勾選資料。'}
+ list.append(save);ready();
+ save.onclick=async()=>{
+ const selected=tasks.filter(t=>t.report&&t.check.checked);
+ generating=true;list.inert=true;
+ try{const zip=new JSZip();
+ for(const [i,t] of selected.entries()){
+ if(run!==batchId)return;batchStatus.textContent='產生報表 '+(i+1)+' / '+selected.length;
+ zip.file((i+1)+'_'+safeName(t.report.name)+'_'+t.month+'_月報表.xlsx',await E.xlsx(t.report,t.month));
+ }
+ const bytes=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
+ if(run===batchId){download(bytes,selected[0].month+'_月報表.zip','application/zip');batchStatus.textContent='已匯出 '+selected.length+' 份，未勾選 '+(tasks.length-selected.length)+' 份'}
+ }catch(e){if(run===batchId)batchStatus.textContent=e.message}finally{generating=false;list.inert=false}
+ };
+ }catch(e){if(run===batchId)batchStatus.textContent=e.message}
+};
 })();
-
-

@@ -24,6 +24,9 @@ function issues(s){
   else if(path.endsWith('Date')&&!root.IntakeCore.dateToISO(s[path]))add('required',path,label,'日期格式不正確，請重新選擇。');
  }
  for(const [path,label,value]of [['client.id','個案身分證字號',s.client.id],['client.address','居住／通訊地址',s.client.address],['contacts.0.name','主要聯絡人',s.contacts[0]?.name],['contacts.0.phone','主要聯絡人電話',s.contacts[0]?.phone]])if(!value)add('confirm',path,label,'照會或填寫資料未提供，請核對；確認未提供時可保留空白。');
+ if(s.client.id&&!/^[A-Z][1289]\d{8}$/i.test(s.client.id.trim()))add('confirm','client.id','證件格式','請核對證件號碼，特殊證件請人工確認。');
+ if(!s.majorDisease?.trim())add('optional','majorDisease','主要疾病','請核對原始病史，勿將家族史當作個案疾病。');
+ if(s.client.birth&&s.openDate&&s.client.birth>s.openDate)add('confirm','client.birth','出生日期','出生日期晚於開案日，請核對。');
  if(s.startDate&&s.signDate&&s.startDate<s.signDate)add('confirm','startDate','服務開始日','早於合約簽約日，請確認是否正確。');
  if(s.reviewDate&&s.signDate&&s.reviewDate>s.signDate)add('confirm','reviewDate','攜回審閱日','晚於合約簽約日，請確認是否正確。');
  if(!s.services.some(x=>x.selected))add('confirm','contractType','核定服務','未選取核定服務，服務與費用相關欄位將留白。',3);

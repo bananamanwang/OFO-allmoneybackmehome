@@ -17,3 +17,15 @@ const a={name:'測試甲',employeeId:'001'},b={name:'測試甲',employeeId:'002'
 const hourly=read('excel-checker/hourly/app.js'),sum=new Function(extract(hourly,'function summarize','function status')+';return summarize')();assert.equal(sum([{work:600,transport:30}]).adjustedTransport,-120);assert.equal(sum([{work:440,transport:100}]).over,60);
 assert(h.includes('const wfLabels=["匯入原始明細","下載核對用明細","收據製作","匯入及確認差異","銀行代收"]'));
 console.log('PASS: 8 pages, shared assets, 12 scripts, reserved IDs, identity matching, hourly formulas and workflow order.');
+const stats=read('admin-tools/case-statistics/index.html');
+const functions=extract(stats,'function dateKey','let data={},seq=0');
+const {roster,services,periodServices,calculate}=new Function(functions+';return {roster,services,periodServices,calculate}')();
+const fakeId='Z000000000',range=roster([{B:'2026-12-01 ~ 2026-12-02'},{C:'1',D:'測試',H:fakeId,IH:'林內',I:'2026/12/01'}]);
+const sample=services([[{C:'2026',E:'12'},{H:'1',I:'2',J:'3'},{C:'1',B:'測試',D:'ZA01',G:'1',H:'1'},{B:fakeId,D:'BA01',G:'1',J:'1'},{E:'居服員',H:'甲',J:'乙'}]]);
+const short=periodServices(range,sample),summary=calculate(range,short);
+assert.deepEqual([...short.byCase.get(fakeId)],['甲']);
+assert.equal(summary.total[1].length,1);assert.equal(summary.total[4].length,0);
+assert(summary.total[1][0].pureSelfPay);assert(!short.ba.size);assert(sample.ba.size===1);
+const release=JSON.parse(read('admin-tools/shared/release.json'));
+for(const p of [...pages,'admin-tools/case-statistics/index.html'])assert(read(p).includes('data-release="'+release.release+'"'),p+' version');
+console.log('PASS: nine release markers, partial-month service, pure self-pay and staff cutoff');
