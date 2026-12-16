@@ -223,12 +223,12 @@ function townAudit(data,section){
  row.insertCell().textContent=town;
  function namesCell(label,items){const cell=row.insertCell(),d=node('details','');d.append(node('summary',label),node('small',items.join('、')||'無'));cell.append(d)}
  namesCell(names.size+' 人',[...names].sort());
- row.insertCell().textContent=b?b[2].length-b[3].length:0;
+ namesCell(b?b[2].length-b[3].length:0,b?[...b[2].map(p=>'新案 '+p.name),...b[3].map(p=>'結案 '+p.name)]:[]);
  const people=new Map(c.cases.map(p=>[p.id,p.name]));
  if(complete&&m)namesCell(m.size+' 人',[...m.keys()].map(id=>people.get(id)));else row.insertCell().textContent=complete?'0':'待核對';
  row.insertCell().textContent=complete&&m?([...m.values()].reduce((a,b)=>a+b,0)/m.size).toFixed(2):'—';
  }
- section.append(table);
+ section.append(table,node('p','全區新案減結案 '+(total[2].length-total[3].length)+' 人。個別名單請展開鄉鎮數字。'));
  const previous=node('input',''),status=node('div','');previous.type='file';previous.multiple=true;previous.accept='.xlsx,.xlsm';
  previous.setAttribute('aria-label','上月個案清冊與服務明細');
  section.append(node('h3','上月比較（另選上月 06-08 及 15-03）'),previous,status);
@@ -241,7 +241,11 @@ function townAudit(data,section){
  const old=calculate(last.c,periodServices(last.c,last.s)).total;
  status.textContent='上期截至 '+displayDate(last.c.b)+'，本期截至 '+displayDate(c.b)+'。依各自期間計算差額。';
  const t=node('table','');for(const line of [['指標','上期','本期','增減'],...['在案','服務','新案','結案','未服務'].map((label,i)=>[label,old[i].length,total[i].length,total[i].length-old[i].length])]){
- const row=t.insertRow();line.forEach(x=>row.insertCell().textContent=x)}
+ const row=t.insertRow(),i=t.rows.length-2;line.forEach((x,j)=>{
+ const cell=row.insertCell();if(i<0||!j){cell.textContent=x;return}
+ const d=node('details','');d.append(node('summary',x));
+ for(const [label,people] of (j===1?[['上期',old[i]]]:j===2?[['本期',total[i]]]:[['上期',old[i]],['本期',total[i]]]))d.append(node('p',label+' '+people.map(p=>p.name).join('、')));
+ cell.append(d)})}
  status.append(t);
  }catch(e){status.textContent=e.message}finally{previous.disabled=false;previous.value=''}
  };
@@ -250,6 +254,7 @@ function townAudit(data,section){
 }
 async function exportMeeting(c,selected){
  const rows=[['居服會議統計',displayDate(c.a),displayDate(c.b)],['費用按原申報批次，非按人數截止日截算',selected.join('、')]];
+ for(const p of el('claim-results').querySelectorAll('p'))if(!p.closest('table,dialog')&&/上期截至|尚未提供|平均暫不|核銷主月份|全區新案|補報|待核對/.test(p.textContent))rows.push([p.textContent]);
  for(const t of el('out').querySelectorAll('table')){
  if(t.closest('dialog'))continue;
  rows.push([]);

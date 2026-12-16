@@ -25,6 +25,28 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   for(const id of ids){const field=salary.locator('#'+id);for(const value of ['11.5','0.5','2.25']){await field.fill('');await field.pressSequentially(value);assert.equal(await field.inputValue(),value,url+' '+id+' typed decimal');await field.press('Tab');assert.equal(await salary.evaluate(({id,reader})=>window[reader](id),{id,reader}),Number(value),url+' '+id+' calculated decimal');}}
   await salary.close();console.log('PASS: decimal keyboard entry and numeric calculation '+url);
  }
+ const receipts=await browser.newPage();
+ await receipts.goto(base+'admin-tools/receipts/');
+ const check=await receipts.evaluate(()=>{
+   state={errors:[],cases:[{no:1,name:'甲',copay:100,self:200,total:300,items:[{sub:1,extra:1}]},{no:2,name:'乙',copay:0,self:1200,total:1200,items:[{sub:0,extra:2}]},{no:3,name:'丙',total:0,copay:0,self:0,items:[]}]};
+   render();const all=document.querySelector('#selfTotal').textContent;
+   document.querySelector('#exclude').value='1';toggle();
+   return [all,document.querySelector('#receiptAudit').textContent,[250,251,1000,1001].map(total=>tier({total}))];
+ });
+ assert.match(check[0],/1,400/);assert.match(check[1],/預計列印 2 張.*排除 1 張.*1,200/);assert.deepEqual(check[2],[0,1,1,2]);
+ await receipts.close();
+ const meeting=await browser.newPage();await meeting.goto(base+'admin-tools/case-statistics/');
+ const resultText=await meeting.evaluate(()=>{
+  const id='Z'+'0'.repeat(9);
+  const c=roster([{B:'2026-12-01 ~ 2026-12-02'},{C:'1',D:'測試',H:id,IH:'林內',I:'2026/12/01'}]);
+  const s=services([[{C:'2026',E:'12'},{H:'1',I:'2',J:'3'},{C:'1',B:'測試',D:'BA01',G:'1',H:'1'},{B:id},{E:'居服員',H:'測試員',J:'未來服務員'}]]);
+  document.querySelectorAll('[data-claim]').forEach(input=>input.checked=input.dataset.claim==='BA');
+  show(c,s);showClaims({c,s,'claim-BA':{caseId:'demo',month:202612,items:[{G:'BA01',R:1250,B:id}]},'claimA-BA':{caseId:'demo',items:[]}});
+  return document.querySelector('#claim-results').textContent;
+ });
+ assert.match(resultText,/1250\.00/);assert.match(resultText,/測試員/);assert(!resultText.includes('未來服務員'));
+ const file=meeting.waitForEvent('download',{timeout:10000});await meeting.getByText('下載會議統計 Excel').click();assert.equal((await file).suggestedFilename(),'居服會議統計_20261202.xlsx');await meeting.close();
+ console.log('PASS: receipt sum, print exclusion, stamp thresholds, town average, worker cutoff and Excel download');
  // Newcase: test the actual DOCX templates and both PDF contract variants with synthetic data.
  const intake=await browser.newPage();await intake.goto(base+'admin-tools/newcase/');await intake.waitForFunction(()=>window.IntakeDocuments&&window.OFOShared);
  await intake.locator('[data-action="demo"]').click();await intake.locator('[data-path="district"]').waitFor();

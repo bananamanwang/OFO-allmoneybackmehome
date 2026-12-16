@@ -58,7 +58,7 @@
  const box=make('details','');box.className='ofo-help';
  box.append(make('summary','操作說明與更新紀錄　V3.0.0 · 115.12.16'),make('p',guide[page]||''),make('small','12/16　增加工時換算、收費核對、批次月報與統計匯出。12/15　改善半小時輸入。資料於本機處理，請妥善保管下載檔。'));
  const notice=make('div','');notice.setAttribute('role','status');notice.className='ofo-transfer';
- const anchor=document.querySelector('body>header.ofo-shared-hero,body>.ofo-shared-nav');
+ const anchor=document.querySelector('body>.ofo-shared-nav');
  (document.querySelector('body>header.ofo-shared-hero')||anchor)?.after(box,notice);
  const top=make('button','↑ 回頂端');top.className='ofo-up';top.type='button';top.hidden=true;top.onclick=()=>scrollTo({top:0,behavior:'smooth'});document.body.append(top);
  addEventListener('scroll',()=>top.hidden=scrollY<500,{passive:true});
@@ -104,8 +104,12 @@
  e.preventDefault();t.value=raw.replaceAll(',','');if(t===field)t.dataset.pasted='1';t.dispatchEvent(new Event('input',{bubbles:true}));window.OFOShared.markDirty();
  });
  copy.onclick=async()=>{
- if(page==='salary'&&!by('resultsPanel').getClientRects().length){tip.textContent=' 請先完成報表計算 ';return}
- const rows=['應上工時 '+field.value+' 小時',...Object.entries({grandTotal:'總工時',periodWork:'總工時',transportTotal:'交通',weekdayOvertimeDisplay:'平日加班',weekdayOvertime:'平日加班',saturdayOvertime:'週六',saturdayTotal:'週六',holidayTotal:'國定假日',holidayOvertime:'國定假日',overtimeTotal:'總加班'}).filter(([k])=>by(k)).map(([k,v])=>v+' '+by(k).textContent)];
+ if((page==='salary'&&!by('resultsPanel').getClientRects().length)||by('periodError')?.innerText.trim()&&by('periodError').getClientRects().length){tip.textContent=' 請先完成報表計算 ';return}
+ const mode=by('periodMode')||by('mode');
+ const month=by('calendarMonth')||by('month'),year=by('calendarYear')||by('year');
+ const range=by('rangeStart')||by('startDate'),end=by('rangeEnd')||by('endDate');
+ const period=mode.selectedOptions[0].textContent.includes('四週')?range.value+' ～ '+(end.value||end.textContent):year.value+' 年 '+month.selectedOptions[0].textContent;
+ const rows=[period,'應上工時 '+field.value+' 小時',...Object.entries({grandTotal:'總工時',periodWork:'總工時',transportTotal:'交通',weekdayOvertimeDisplay:'平日加班',weekdayOvertime:'平日加班',saturdayOvertime:'週六',saturdayTotal:'週六',holidayTotal:'國定假日',holidayOvertime:'國定假日',overtimeTotal:'總加班'}).filter(([k])=>by(k)).map(([k,v])=>v+' '+by(k).textContent)];
  try{await navigator.clipboard.writeText(rows.join('\n'));copy.textContent='已複製，按此再複製'}catch{prompt('請複製結果',rows.join(' / '))}
  };
  }

@@ -1,5 +1,7 @@
 name: OFO platform checks
 on:
+  pull_request:
+    branches: [main]
   workflow_dispatch:
   push:
     branches: [main]
@@ -33,9 +35,15 @@ jobs:
           python3 -m http.server 8123 > /tmp/ofo-http.log 2>&1 &
           node tools/platform-browser.cjs
       - name: Check publicly served version
-        if: always()
+        if: github.event_name == 'push'
         run: |
-          if curl --fail --silent --show-error --max-time 20 https://bananamanwang.github.io/OFO-allmoneybackmehome/admin-tools/ -o /tmp/ofo-live.html; then
-            if grep -q '行政平台 V2.4.2' /tmp/ofo-live.html; then echo "LIVE: V2.4.2 homepage verified"; else echo "LIVE: endpoint reachable; V2.4.2 marker not yet visible"; fi
-          else echo "LIVE: public URL could not be verified"; fi
-
+          version=$(node -p "require('./admin-tools/shared/release.json').version")
+          for attempt in 1 2 3 4 5 6; do
+            if curl -fsS --max-time 12 "https://bananamanwang.github.io/OFO-allmoneybackmehome/admin-tools/?check=$GITHUB_SHA-$attempt" | grep -F "行政平台 $version" >/dev/null; then
+              echo "LIVE: $version homepage verified"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Published homepage did not show $version"
+          exit 1
