@@ -1,6 +1,6 @@
 /* OFO shared navigation, accessibility, upload affordance and version guard. */
 (()=>{"use strict";
- const script=document.currentScript,root=new URL("./",script.src),release=script.dataset.release||"20261216-300",page=script.dataset.page||"home";
+ const script=document.currentScript,root=new URL("./",script.src),release=script.dataset.release||"20261217-301",page=script.dataset.page||"home";
  let dirty=false,interacted=false,departed=false,internalRefresh=false;
  const frame=window.parent!==window;
  const mark=()=>{dirty=true};
@@ -56,7 +56,7 @@
  newcase:'匯入照會、核對基本資料與簽約人、完成摘要，再逐份審閱文件。',
  billing:'核對應收與自費合計，再檢查排除名單、印章及實際列印張數。'};
  const box=make('details','');box.className='ofo-help';
- box.append(make('summary','操作說明與更新紀錄　V3.0.0 · 115.12.16'),make('p',guide[page]||''),make('small','12/16　增加工時換算、收費核對、批次月報與統計匯出。12/15　改善半小時輸入。資料於本機處理，請妥善保管下載檔。'));
+ box.append(make('summary','操作說明與更新紀錄　V3.0.1 · 115.12.17'),make('p',guide[page]||''),make('small','12/17　月報表支援 .xlsx 與 .xlsm，匯出為不含巨集的 .xlsx。12/16　增加工時換算、收費核對、批次月報與統計匯出。12/15　改善半小時輸入。資料於本機處理，請妥善保管下載檔。'));
  const notice=make('div','');notice.setAttribute('role','status');notice.className='ofo-transfer';
  const anchor=document.querySelector('body>.ofo-shared-nav');
  (document.querySelector('body>header.ofo-shared-hero')||anchor)?.after(box,notice);

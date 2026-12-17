@@ -89,7 +89,7 @@ function monthly(cells,merges,fileName,sheetName){
  if(!clients.length)throw Error('月報表沒有個案資料。');return {type:'report',month,name,nameSource:worker.source,employeeId:detectEmployeeId(cells,headerRow),clients,fileName,sheetName};
 }
 async function read(file){
- if(file.size>15*1024*1024)throw Error('單一檔案請小於15MB。');if(!/\.xlsx$/i.test(file.name))throw Error('請使用 .xlsx 檔案。');
+ if(file.size>15*1024*1024)throw Error('單一檔案請小於15MB。');if(!/\.xls[xm]$/i.test(file.name))throw Error('請使用 .xlsx 或 .xlsm 檔案。');
  const zip=await root.JSZip.loadAsync(await file.arrayBuffer());if(Object.keys(zip.files).length>10000)throw Error('Excel 封裝過大。');
  async function xml(path){const entry=zip.file(path);if(!entry)throw Error('Excel 缺少 '+path);const text=await entry.async('string');if(text.length>12000000)throw Error('工作表過大。');const result=new DOMParser().parseFromString(text,'application/xml');if(result.getElementsByTagName('parsererror').length)throw Error('Excel XML 無法讀取。');return result;}
  const wb=await xml('xl/workbook.xml'),rels=await xml('xl/_rels/workbook.xml.rels'),relMap=new Map([...rels.getElementsByTagNameNS('*','Relationship')].map(x=>[x.getAttribute('Id'),x.getAttribute('Target')]));

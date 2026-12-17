@@ -6,12 +6,12 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
  for(const [url,key] of pages){const page=await browser.newPage({viewport:{width:1280,height:900}});page.on('pageerror',e=>errors.push(url+': '+e.message));await page.goto(base+url,{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>window.OFOShared&&document.querySelector('body>.ofo-shared-nav'));const nav=page.locator('body>.ofo-shared-nav');assert.deepEqual(await nav.locator('a').evaluateAll(links=>links.map(a=>a.dataset.ofoPage)),['home','salary','newcase','billing','monthly','statistics'],url);assert.equal(await nav.locator('[aria-current="page"]').getAttribute('data-ofo-page'),key,url);assert.equal(await nav.evaluate(el=>getComputedStyle(el).position),'sticky',url);await page.waitForFunction(()=>document.querySelector('body>.ofo-shared-brand img').naturalWidth>0);const order=await page.evaluate(()=>{const b=document.querySelector('body>.ofo-shared-brand'),n=document.querySelector('body>.ofo-shared-nav'),h=document.querySelector('body>header.ofo-shared-hero');return {brand:b.getBoundingClientRect().bottom,nav:n.getBoundingClientRect().top,navBottom:n.getBoundingClientRect().bottom,hero:h?.getBoundingClientRect().top,ordered:!!h&&!!(b.compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING)&&!!(n.compareDocumentPosition(h)&Node.DOCUMENT_POSITION_FOLLOWING)}});assert(order.ordered,url+' chrome order');assert(order.nav>=order.brand-1&&order.hero>=order.navBottom-1,url+' chrome visual order');if(desktopNavTop===null)desktopNavTop=order.nav;assert(Math.abs(order.nav-desktopNavTop)<=3,url+' desktop navigation position '+order.nav+' vs '+desktopNavTop);await page.setViewportSize({width:390,height:844});assert(await nav.isVisible(),url+' mobile nav');assert(await page.locator('body>.ofo-shared-brand img').isVisible(),url+' mobile logo');if(url==='admin-tools/'){await nav.locator('[data-ofo-page="billing"]').click();await page.waitForFunction(()=>document.querySelector('[data-ofo-page="billing"]').getAttribute('aria-current')==='page');assert.equal(await page.locator('#workflowSteps button').count(),5);assert.match(await page.locator('#wfGo3').innerText(),/收據製作/);assert.match(await page.locator('#wfGo5').innerText(),/銀行代收/);}
  await page.close();console.log('Browser layout PASS:',url);}
  // Confirm that cancellation preserves work and confirmed navigation clears only temporary keys.
- const life=await browser.newPage();await life.goto(base+'admin-tools/monthly-report/?v=20261216-300');await life.waitForFunction(()=>window.OFOShared);
+ const life=await browser.newPage();await life.goto(base+'admin-tools/monthly-report/?v=20261217-301');await life.waitForFunction(()=>window.OFOShared);
  await life.locator('#month').click();await life.evaluate(()=>{window.OFOShared.markDirty();sessionStorage.setItem('ofo:temp:exit-test','temporary');localStorage.setItem('ofo:exit-test-persistent','keep');});
  assert.equal(await life.locator('.ofo-shared-version').count(),0,'no repeated update banner');
  let dismissed=false;life.once('dialog',async d=>{assert.equal(d.type(),'beforeunload');dismissed=true;await d.dismiss()});
  await life.reload({timeout:5000}).catch(()=>{});assert(dismissed,'exit dialog displayed');assert(await life.evaluate(()=>OFOShared.isDirty()&&sessionStorage.getItem('ofo:temp:exit-test')==='temporary'),'cancel preserves work');
- let accepted=false;life.once('dialog',async d=>{assert.equal(d.type(),'beforeunload');accepted=true;await d.accept()});await life.goto(base+'admin-tools/?v=20261216-300');await life.waitForFunction(()=>window.OFOShared);
+ let accepted=false;life.once('dialog',async d=>{assert.equal(d.type(),'beforeunload');accepted=true;await d.accept()});await life.goto(base+'admin-tools/?v=20261217-301');await life.waitForFunction(()=>window.OFOShared);
  assert(accepted,'exit confirmed');assert(await life.evaluate(()=>sessionStorage.getItem('ofo:temp:exit-test')===null&&localStorage.getItem('ofo:exit-test-persistent')==='keep'&&!OFOShared.isDirty()),'confirmed departure clears temp only');
  await life.evaluate(()=>localStorage.removeItem('ofo:exit-test-persistent'));await life.close();console.log('PASS: exit confirmation, cancel preserves work, confirm clears temp, persistent settings preserved, no update banner.');
 
@@ -25,6 +25,44 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
   for(const id of ids){const field=salary.locator('#'+id);for(const value of ['11.5','0.5','2.25']){await field.fill('');await field.pressSequentially(value);assert.equal(await field.inputValue(),value,url+' '+id+' typed decimal');await field.press('Tab');assert.equal(await salary.evaluate(({id,reader})=>window[reader](id),{id,reader}),Number(value),url+' '+id+' calculated decimal');}}
   await salary.close();console.log('PASS: decimal keyboard entry and numeric calculation '+url);
  }
+ const batchPage=await browser.newPage();
+ await batchPage.goto(base+'admin-tools/monthly-report/');
+ const panel=batchPage.locator('#batch-review');
+ await panel.locator('summary').first().click();
+ await batchPage.evaluate(async()=>{
+  const C=MonthlyCore,books=[],plans=[];
+  for(const [i,name] of ['測試甲','測試乙'].entries()){
+   const client='模擬'+name;
+   const report=C.report({name,clients:[C.client({name:client,caseNo:'T'+i,cms:'4',welfare:'一般戶',services:[C.service({code:'BA01',description:'基本身體清潔',frequency:'每週一',quota:'4'})]})]});
+   const bytes=await MonthlyExport.xlsx(report,'2026-12');
+   books.unshift(new File([bytes],name+'.xlsx'));
+   const z=await JSZip.loadAsync(bytes);
+   const values=['班表年月：202612','員工姓名：'+name+' 員工編號：T'+i,'12/01(星期二)',client+'(30) 09:00~09:30\nBA01[1]'];
+   z.file('xl/worksheets/sheet1.xml','<worksheet xmlns="'+C.NS+'"><sheetData>'+values.map((s,n)=>'<row r="'+(n+1)+'"><c r="A'+(n+1)+'" t="inlineStr"><is><t>'+s+'</t></is></c></row>').join('')+'</sheetData></worksheet>');
+   plans.push(new File([await z.generateAsync({type:'uint8array'})],name+(i?'.xlsm':'.xlsx')));
+  }
+  for(const [index,input] of [...document.querySelectorAll('#batch-review input[type=file]')].entries()){
+   const dt=new DataTransfer();for(const file of index?books:plans)dt.items.add(file);
+   input.files=dt.files;input.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+ });
+ await panel.getByText('開始批次核對').click();
+ await batchPage.waitForFunction(()=>document.querySelector('#batch-review section button')||!document.querySelector('#batch-review > div[role=status]').textContent.startsWith('讀取 '));
+ const toggles=panel.locator('section input[type=checkbox]');
+ assert.equal(await toggles.count(),2,await panel.innerText());
+ const save=panel.locator('section button');assert(await save.isDisabled());
+ for(let i=0;i<2;i++){await panel.locator('section details summary').nth(i).click();await toggles.nth(i).check({timeout:3000})}
+ const zipEvent=batchPage.waitForEvent('download',{timeout:10000});await save.click();
+ const downloaded=await zipEvent;
+ const Zip=require('../excel-checker/assets/jszip.min.js');
+ const archive=await Zip.loadAsync(require('node:fs').readFileSync(await downloaded.path()));
+ const names=Object.keys(archive.files);assert.equal(names.length,2);
+ for(const name of ['測試甲','測試乙']){
+  const member=archive.file(names.find(n=>n.includes(name)));
+  const book=await Zip.loadAsync(await member.async('nodebuffer'));
+  assert((await book.file('xl/worksheets/sheet1.xml').async('string')).includes('模擬'+name));
+ }
+ await batchPage.close();console.log('PASS: monthly batch pairing, review gate and ZIP workbook contents');
  const receipts=await browser.newPage();
  await receipts.goto(base+'admin-tools/receipts/');
  const check=await receipts.evaluate(()=>{

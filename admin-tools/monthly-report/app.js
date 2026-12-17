@@ -126,19 +126,21 @@ window.addEventListener('resize',fit);
 $('service-codes').innerHTML=Object.entries(C.catalog).map(([code,name])=>'<option value="'+esc(code)+'">'+esc(name)+'</option>').join('');render();
 // Batch processing uses the same pairing, decisions, issue checks and workbook as the single editor.
 const batch=document.createElement('details');
-batch.className='paired-import';
+batch.id='batch-review';batch.className='paired-import';
 batch.innerHTML='<summary>多人批次核對與 ZIP 下載</summary><p>選取同月份班表及對應底稿。批次與單人編輯區分開，需補填資料者請改用單人編輯。</p><label>班表 <input type="file" multiple accept=".xlsx,.xlsm"></label><label>月報表底稿 <input type="file" multiple accept=".xlsx,.xlsm"></label><button type="button">開始批次核對</button><div role="status"></div><section></section>';
 $('import-panel').after(batch);
 const inputs=[...batch.querySelectorAll('input')],batchStatus=batch.querySelector('div'),list=batch.querySelector('section');
 let batchId=0;
-function resetBatch(clear=false){batchId++;list.replaceChildren();batchStatus.textContent='';if(clear)inputs.forEach(i=>i.value='')}
+function resetBatch(clear=false){batchId++;list.inert=false;list.replaceChildren();batchStatus.textContent='';if(clear)inputs.forEach(i=>i.value='')}
 inputs.forEach(i=>i.onchange=()=>resetBatch());
 batch.querySelector('button').onclick=async()=>{
  resetBatch();const run=batchId;
  try{
  const groups=[[],[]];
  for(const [i,input] of inputs.entries())for(const file of input.files){
- if(run!==batchId)return;batchStatus.textContent='讀取 '+file.name;groups[i].push(...await C.read(file));
+ if(run!==batchId)return;batchStatus.textContent='讀取 '+file.name;const entries=await C.read(file);
+ if(entries.some(x=>x.type!==(i?'report':'schedule')))throw Error(file.name+' 請依檔案類型放入「班表」或「月報表底稿」。');
+ groups[i].push(...entries);
  }
  if(run!==batchId)return;
  const pairs=C.pairSources(...groups);
@@ -179,7 +181,7 @@ batch.querySelector('button').onclick=async()=>{
  }
  const bytes=await zip.generateAsync({type:'blob',compression:'DEFLATE'});
  if(run===batchId){download(bytes,selected[0].month+'_月報表.zip','application/zip');batchStatus.textContent='已匯出 '+selected.length+' 份，未勾選 '+(tasks.length-selected.length)+' 份'}
- }catch(e){if(run===batchId)batchStatus.textContent=e.message}finally{generating=false;list.inert=false}
+ }catch(e){if(run===batchId)batchStatus.textContent=e.message}finally{generating=false;if(run===batchId)list.inert=false}
  };
  }catch(e){if(run===batchId)batchStatus.textContent=e.message}
 };
