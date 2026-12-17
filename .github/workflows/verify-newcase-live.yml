@@ -18,12 +18,23 @@ jobs:
       - name: Compare actual public HTML and JS against the repository
         run: |
           base=https://bananamanwang.github.io/OFO-allmoneybackmehome/admin-tools/newcase/
-          for file in index.html intake-app.js intake-core.js intake-documents.js intake-checks.js; do
-            curl --fail --silent --show-error --location --max-time 15 -H 'Cache-Control: no-cache' "${base}${file}?v=20261204-newcase1" -o "/tmp/live-${file}"
-            echo "PUBLIC $file"
-            sha256sum "/tmp/live-${file}" "admin-tools/newcase/${file}"
-            if cmp -s "/tmp/live-${file}" "admin-tools/newcase/${file}"; then echo "MATCH $file"; else echo "MISMATCH $file"; fi
+          release=$(node -p "require('./admin-tools/shared/release.json').release")
+          grep -Fq "intake-app.js?v=$release" admin-tools/newcase/index.html
+          for attempt in {1..10}; do
+            ok=true
+            for file in index.html intake.html intake-app.js intake-core.js intake-documents.js intake-checks.js intake-layout.js; do
+              if ! curl -fsSL --max-time 12 -H 'Cache-Control: no-cache' "${base}${file}?v=$release&check=$GITHUB_SHA-$attempt" -o "/tmp/live-$file" || ! cmp -s "/tmp/live-$file" "admin-tools/newcase/$file"; then
+                echo "Waiting for published $file ($attempt)"
+                ok=false
+                break
+              fi
+              echo "MATCH $file"
+            done
+            if [ "$ok" = true ]; then
+              echo "LIVE NEWCASE $release verified"
+              exit 0
+            fi
+            sleep 8
           done
-          grep -q 'intake-app.js?v=20261204-newcase1' /tmp/live-index.html
-          grep -q '115.12.04｜新案行政作業助手' /tmp/live-intake-app.js
-          echo "LIVE NEWCASE 115.12.04 verified"
+          echo "::error::Published newcase files differ from the checked out release"
+          exit 1
